@@ -1,0 +1,115 @@
+import type { Project } from "./types";
+
+/**
+ * Current record of the CAM stack, kept in step with the repositories.
+ * Last reviewed: 2026-11-30. Update this file (and the README repo map) when a repo changes role.
+ *
+ * `legacy` holds the text an entry used to carry as its seeded default. A saved desk whose
+ * entry still matches it has never been edited by the owner, so it is refreshed. Anything the
+ * owner has changed is left alone.
+ */
+interface CatalogueEntry extends Project {
+  legacy?: { summary: string; stack: string };
+}
+
+export const PROJECT_CATALOGUE: CatalogueEntry[] = [
+  {
+    id: "proj-camos",
+    name: "camOS (this desk)",
+    summary: "Private single-owner operating desk: tasks, releases, brand, ledger, vault, authenticator codes. Owner Lock sign-in, public sign-up closed.",
+    stack: "React 19, TanStack Start, Supabase, Cloudflare Workers",
+    status: "active",
+    href: "https://camOS.uwon.workers.dev",
+    notes: "Repo: Classic4440/camOS (public). Start here for the map of the whole CAM stack.",
+  },
+  {
+    id: "proj-cam",
+    name: "CAM Artist Website (camleinad)",
+    summary: "Public face of the stack: releases, player, videos, journal. Admin for hero slides and Producer's Cut packs. Lyric videos are built from audio and lyrics by GitHub Actions.",
+    stack: "React, Supabase (own project), Cloudflare Pages, GitHub Actions + ffmpeg",
+    status: "active",
+    href: "https://camleinad.pages.dev",
+    notes: "Repo: Classic4440/camleinad (private). camleinad-public is archived: do not use it. Lyric videos need the SUPABASE_SERVICE_ROLE_KEY repo secret.",
+    legacy: { summary: "Public site for Cam Leinad.", stack: "Cloudflare Pages" },
+  },
+  {
+    id: "proj-notelab",
+    name: "NoteLab2",
+    summary: "Creation and learning workspace for FL Studio: full-song arrangements, phrase-based composer engines, Uganda instrumental packs, Vocal Lab and Vocal Repair, piano roll, AI Studio. Works offline as a PWA. Five themes (dark, light, paper, midnight, forest).",
+    stack: "React 18, TypeScript, Vite, Tailwind, Tone.js, Supabase, Cloudflare Workers",
+    status: "active",
+    href: "https://notelab2.uwon.workers.dev",
+    notes: "Repo: Classic4440/NoteLab2 (private). Architecture: docs/SYSTEM_MAP.md and docs/COMPOSER_ENGINE.md in that repo. Installs, tests and builds run in GitHub Actions.",
+    legacy: { summary: "Audio analyzer for BPM and moving production visuals.", stack: "Web audio" },
+  },
+  {
+    id: "proj-lanes",
+    name: "LANES",
+    summary: "Deep audio analysis and multi-track studio: tempo, key, stems, MIDI conversion, arrangement, timeline. Receives “Send to Lanes” from NoteLab2.",
+    stack: "React, Vite, TypeScript, Cloudflare Workers",
+    status: "active",
+    href: "https://lanes.uwon.workers.dev",
+    notes: "Repo: Classic4440/lanes (public).",
+    legacy: { summary: "Creative audio studio for playlists and arrangement lanes.", stack: "React, Vite, TypeScript" },
+  },
+  {
+    id: "proj-camstudio",
+    name: "CAM Studio",
+    summary: "Local-first browser studio: source import, dry microphone capture, non-destructive multitrack editing, native vocal effects, 52 starting chains, stereo WAV render, portable CAMX backup and restore.",
+    stack: "React, Vite, TypeScript, Web Audio, IndexedDB",
+    status: "active",
+    href: "",
+    notes: "Repo: Classic4440/CamStudio (private). Release 0.1, not full master-spec. No Supabase backend connected. Build, microphone and browser tests are recorded as NOT RUN in its build ledger until evidence is added. CI pipeline (typecheck, lint, test, build, deploy) was added 2026-11-29.",
+  },
+  {
+    id: "proj-camstudio-earlier",
+    name: "CAM Studio earlier builds",
+    summary: "Earlier attempts at the studio, kept for reference: Former-CamStudio3 (standalone foundation, IndexedDB projects, ZIP backup), former-CAMStudio and former-CAMStudio2.",
+    stack: "React, TypeScript, Vite",
+    status: "paused",
+    href: "",
+    notes: "Repos: Classic4440/Former-CamStudio3, former-CAMStudio2, former-CAMStudio (all private). Superseded by CamStudio. Do not build on them.",
+  },
+  {
+    id: "proj-classic",
+    name: "Classic Brand Website",
+    summary: "Shop app for the garment business: auth, admin panels, promotions, themes, image upload. Not the same thing as this operating desk.",
+    stack: "React, Vite (built in OnSpace)",
+    status: "recorded",
+    href: "",
+    notes: "Repos: Classic4440/ClassicBrandCo (latest, March 2026), ClassicBrandCo-web-app-original, ClassicBrandCo-mobile-app-prototype, ClassicBrand-Mobile (all private). Last pushed 2026-03-27. Live orders are managed in camOS /brand.",
+    legacy: { summary: "Site for the garment shop. Not the same thing as this operating desk.", stack: "Unrecorded" },
+  },
+  {
+    id: "proj-socket",
+    name: "SocketObit",
+    summary: "Electron and React anti-detect browser manager backed by Supabase.",
+    stack: "Electron, React, Supabase",
+    status: "recorded",
+    href: "",
+    notes: "Repo: Classic4440/SocketObit (private). Last pushed 2026-07-07.",
+    legacy: { summary: "Recorded project. Purpose is not filled in yet.", stack: "Unrecorded" },
+  },
+];
+
+/**
+ * Adds catalogue entries a saved desk does not have yet, and refreshes entries the owner
+ * has never edited. Returns the same array contents plus changes; never removes a project.
+ */
+export function mergeCatalogue(saved: Project[]): Project[] {
+  const out = saved.map((project) => ({ ...project }));
+  for (const entry of PROJECT_CATALOGUE) {
+    const { legacy, ...fresh } = entry;
+    const index = out.findIndex((project) => project.id === entry.id);
+    if (index === -1) {
+      out.push(fresh);
+      continue;
+    }
+    const current = out[index];
+    const untouched = legacy
+      ? current.summary === legacy.summary && current.stack === legacy.stack && current.notes === ""
+      : false;
+    if (untouched) out[index] = { ...fresh, status: current.status === "recorded" ? fresh.status : current.status };
+  }
+  return out;
+}

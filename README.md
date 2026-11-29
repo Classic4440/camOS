@@ -13,16 +13,30 @@ camOS is the private command centre that manages day-to-day life and work: music
 
 If someone tells you “look at camOS”, this README is the map of the whole system.
 
-### The four repos (exact links)
+### The repos (exact links)
+
+Active (worked on in the last weeks):
 
 | Repo | Visibility | What it is | When to open it |
 |------|------------|------------|-----------------|
-| **[camOS](https://github.com/Classic4440/camOS)** (this) | Public | Private owner desk — life, work, releases, brand, vault, codes | Always start here for context and navigation |
-| **[NoteLab2](https://github.com/Classic4440/NoteLab2)** | Private | Creation + learning workspace (FL Studio style recipes, piano roll, AI studio, lessons) | When building or fixing creation / generation / “Send to Lanes” |
-| **[lanes](https://github.com/Classic4440/lanes)** | Public | Deep audio analysis + multi-track studio (tempo, key, stems, MIDI, arrangement, AudioMass) | When working on analysis, stems, MIDI conversion, or the studio timeline |
-| **[camleinad](https://github.com/Classic4440/camleinad)** | Private | Public artist website (releases, player, journal, socials) | When changing what fans see on the public site |
+| **[camOS](https://github.com/Classic4440/camOS)** (this) | Public | Private owner desk: life, work, releases, brand, vault, codes | Always start here for context and navigation |
+| **[NoteLab2](https://github.com/Classic4440/NoteLab2)** | Private | Creation + learning workspace: FL Studio recipes, composer engines, Uganda instrumental packs, Vocal Lab / Vocal Repair, piano roll, AI Studio. Offline PWA, five themes | Creation, generation, vocals, “Send to Lanes” |
+| **[lanes](https://github.com/Classic4440/lanes)** | Public | Deep audio analysis + multi-track studio (tempo, key, stems, MIDI, arrangement) | Analysis, stems, MIDI conversion, timeline |
+| **[camleinad](https://github.com/Classic4440/camleinad)** | Private | Public artist website: releases, player, videos, journal, admin (hero slides, Producer's Cut), lyric videos built by GitHub Actions | What fans see on the public site |
+| **[CamStudio](https://github.com/Classic4440/CamStudio)** | Private | CAM Studio: local-first browser studio (import, mic capture, multitrack editing, vocal effects, WAV render, CAMX backup). Release 0.1; no Supabase backend yet | Browser studio work |
 
-> **Do not use** `camleinad-public` — it is archived. Active public-site work is in the private **camleinad** repo.
+Reference only (do not build on these):
+
+| Repo | Why it still exists |
+|------|---------------------|
+| [Former-CamStudio3](https://github.com/Classic4440/Former-CamStudio3), [former-CAMStudio2](https://github.com/Classic4440/former-CAMStudio2), [former-CAMStudio](https://github.com/Classic4440/former-CAMStudio) | Earlier CAM Studio attempts, superseded by CamStudio |
+| [ClassicBrandCo](https://github.com/Classic4440/ClassicBrandCo) (latest), [ClassicBrandCo-web-app-original](https://github.com/Classic4440/ClassicBrandCo-web-app-original), [ClassicBrandCo-mobile-app-prototype](https://github.com/Classic4440/ClassicBrandCo-mobile-app-prototype), [ClassicBrand-Mobile](https://github.com/Classic4440/ClassicBrand-Mobile) | The Classic Brand shop app (auth, admin panels, promotions, themes, image upload), last pushed March 2026. Live jobs and quotes are managed in camOS `/brand` |
+| [SocketObit](https://github.com/Classic4440/SocketObit) | Electron + React anti-detect browser manager on Supabase |
+| [camleinad-public](https://github.com/Classic4440/camleinad-public), [NoteLab](https://github.com/Classic4440/NoteLab), [LANES-001](https://github.com/Classic4440/LANES-001) | Archived. Active work is in camleinad, NoteLab2 and lanes |
+
+> **Do not use** `camleinad-public`, the original `NoteLab` or `LANES-001`: they are archived.
+
+The same list lives inside the desk at **Lab** (`/lab`), kept in `src/lib/camos/catalogue.ts`. Saved desks pick up new entries automatically and never lose edits you made.
 
 Canonical detailed architecture & integration status:  
 → [NoteLab2/docs/SYSTEM_MAP.md](https://github.com/Classic4440/NoteLab2/blob/main/docs/SYSTEM_MAP.md)
@@ -47,6 +61,7 @@ camOS sits in the middle of daily operations. Music created in NoteLab2 and refi
 |--------------|-----------------|
 | Understand the overall system | **camOS** (this README) + NoteLab2 SYSTEM_MAP |
 | Change the public artist site | **camleinad** |
+| Work on the browser studio (mic, multitrack, CAMX) | **CamStudio** |
 | Work on creation tools, recipes, piano roll, AI Studio | **NoteLab2** |
 | Work on analysis, stems, MIDI, timeline, AudioMass | **lanes** |
 | Change tasks, ledger, vault, brand shop, releases, codes | **camOS** |
@@ -213,6 +228,11 @@ Private project of **Cam Leinad**, **CAM ALL MAY** and the Classic Brand team. A
 ---
 
 ## Changelog
+
+**2026-11-30**
+- Lab project list brought up to date: NoteLab2, LANES, camleinad, CAM Studio, camOS itself, Classic Brand apps and SocketObit now carry real summaries, stacks and repo notes (`src/lib/camos/catalogue.ts`)
+- Existing saved desks receive the new entries on load and on cloud sync; entries you edited are kept as written
+- README repo map now lists CamStudio and the Classic Brand, earlier-CAM-Studio and archived repos
 
 **2026-11-24**
 - Rewrote README as the definitive developer entry point for the entire CAM ecosystem

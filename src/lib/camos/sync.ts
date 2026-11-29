@@ -1,3 +1,4 @@
+import { mergeCatalogue } from "./catalogue";
 import { useSyncExternalStore } from "react";
 import { deskSnapshot, mergeOtpVault } from "./backup";
 import { accessToken, currentOwner } from "./owner-session";
@@ -185,7 +186,7 @@ function applyRemote(userId: string, desk: DeskData, at: string) {
   if (merged.foreignVault) storeForeignVault(merged.foreignVault);
 
   applying = true;
-  useDesk.getState().replaceDesk({ ...desk, otpVault: merged.vault });
+  useDesk.getState().replaceDesk({ ...desk, projects: mergeCatalogue(desk.projects ?? []), otpVault: merged.vault });
   setStamp(userId, at);
   lastSent = JSON.stringify(deskSnapshot(useDesk.getState()));
   applying = false;

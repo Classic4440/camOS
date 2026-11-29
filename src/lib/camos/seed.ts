@@ -1,4 +1,5 @@
 import { kampalaShift, kampalaToday } from "./format";
+import { PROJECT_CATALOGUE } from "./catalogue";
 import type { DeskData } from "./types";
 
 export function seed(): DeskData {
@@ -178,55 +179,11 @@ export function seed(): DeskData {
       },
     ],
     projects: [
-      {
-        id: "proj-cam",
-        name: "CAM Artist Website",
-        summary: "Public site for Cam Leinad.",
-        stack: "Cloudflare Pages",
-        status: "active",
-        href: "https://camleinad.pages.dev",
-        notes: "",
-      },
-      {
-        id: "proj-lanes",
-        name: "LANES",
-        summary: "Creative audio studio for playlists and arrangement lanes.",
-        stack: "React, Vite, TypeScript",
-        status: "active",
-        href: "",
-        notes: "",
-      },
-      {
-        id: "proj-notelab",
-        name: "NoteLab",
-        summary: "Audio analyzer for BPM and moving production visuals.",
-        stack: "Web audio",
-        status: "active",
-        href: "",
-        notes: "",
-      },
+      ...PROJECT_CATALOGUE.map(({ legacy: _legacy, ...project }) => project),
       {
         id: "proj-yfit-ide",
         name: "YFitOps IDE",
         summary: "Editor project. Stack details are not confirmed — record them here.",
-        stack: "Unrecorded",
-        status: "recorded",
-        href: "",
-        notes: "",
-      },
-      {
-        id: "proj-classic",
-        name: "Classic Brand Website",
-        summary: "Site for the garment shop. Not the same thing as this operating desk.",
-        stack: "Unrecorded",
-        status: "recorded",
-        href: "",
-        notes: "",
-      },
-      {
-        id: "proj-socket",
-        name: "SocketObit",
-        summary: "Recorded project. Purpose is not filled in yet.",
         stack: "Unrecorded",
         status: "recorded",
         href: "",

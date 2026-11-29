@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { nextCode } from "./calc";
 import { kampalaToday } from "./format";
+import { mergeCatalogue } from "./catalogue";
 import { seed } from "./seed";
 import type {
   Bug,
@@ -466,6 +467,7 @@ export const useDesk = create<Store>()(
           ...current,
           ...incoming,
           settings: { ...current.settings, ...(incoming.settings ?? {}) },
+          projects: mergeCatalogue(incoming.projects ?? current.projects),
         };
       },
     },
