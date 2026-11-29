@@ -14,8 +14,9 @@ import {
   writeCodeBackup,
 } from "@/lib/camos/otp-vault";
 import { groupCode, parseOtp, secondsLeft, totp } from "@/lib/camos/otp";
+import { clearForeignVault, readForeignVault } from "@/lib/camos/sync";
 import { useDesk } from "@/lib/camos/store";
-import type { OtpEntry, OtpVaultV1, OtpVaultV2 } from "@/lib/camos/types";
+import type { OtpEntry, OtpVault, OtpVaultV1, OtpVaultV2 } from "@/lib/camos/types";
 import { Button, Field, Input, Page, PageHead, Textarea, Tile, TileGrid } from "@/components/camos/ui";
 
 type OpenRow = { id: string; issuer: string; account: string; secret: string };
@@ -47,6 +48,15 @@ export function CodesView() {
   const [oldPass, setOldPass] = useState("");
   const [newPass, setNewPass] = useState("");
   const [newPassAgain, setNewPassAgain] = useState("");
+  const [foreign, setForeign] = useState<OtpVault | null>(() => readForeignVault());
+  const [importingForeign, setImportingForeign] = useState(false);
+  const [foreignPass, setForeignPass] = useState("");
+  const [foreignRecovery, setForeignRecovery] = useState("");
+  const [foreignUseRecovery, setForeignUseRecovery] = useState(false);
+
+  useEffect(() => {
+    setForeign(readForeignVault());
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -145,6 +155,7 @@ export function CodesView() {
     setMigrationNeeded(false);
     setChangingPass(false);
     setNewRecoveryPhrase(null);
+    setImportingForeign(false);
   }
 
   async function add(event: FormEvent) {
@@ -205,6 +216,90 @@ export function CodesView() {
     }
   }
 
+  /**
+   * Unlock the foreign (other-device) vault, decrypt secrets, re-seal under the
+   * currently open local DEK, and merge by entry id. Never overwrites local codes.
+   */
+  async function importForeignVault(event: FormEvent) {
+    event.preventDefault();
+    if (!foreign || !open) return;
+    const localKey = vaultKey();
+    if (!localKey) {
+      setError("Open this device's vault first, then import.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      // Unlock foreign under a temporary DEK path: unlockVault sets openDek.
+      // Save local DEK first, restore after we extract secrets.
+      const savedLocalDek = localKey;
+
+      if (foreignUseRecovery) {
+        await unlockVaultWithRecovery(foreign, foreignRecovery);
+      } else {
+        await unlockVault(foreign, foreignPass);
+      }
+      const foreignKey = vaultKey();
+      if (!foreignKey) throw new Error("Foreign vault did not open.");
+
+      const plain: { entry: OtpEntry; secret: string }[] = [];
+      for (const entry of foreign.entries) {
+        plain.push({ entry, secret: await openSeal(foreignKey, entry.cipher, entry.iv) });
+      }
+
+      // Restore local DEK as the active key.
+      // unlockVault overwrote openDek; we re-import by sealing with savedLocalDek directly.
+      // vaultKey() is module state — we cannot set it from outside, so seal with savedLocalDek.
+      const existingIds = new Set(rows.map((r) => r.id));
+      let added = 0;
+      for (const row of plain) {
+        if (existingIds.has(row.entry.id)) continue;
+        const sealed = await seal(savedLocalDek, row.secret);
+        const entry: OtpEntry = {
+          ...row.entry,
+          cipher: sealed.cipher,
+          iv: sealed.iv,
+        };
+        addOtpEntry(entry);
+        setRows((current) => [
+          { id: entry.id, issuer: entry.issuer, account: entry.account, secret: row.secret },
+          ...current,
+        ]);
+        existingIds.add(entry.id);
+        added += 1;
+      }
+
+      // Re-open local vault DEK for continued use (unlock again is not available without pass).
+      // seal/openSeal work with the CryptoKey we hold; openDek was overwritten.
+      // Force openDek back by unlocking local again is hard without passphrase.
+      // Workaround: the module openDek is wrong now. User must lock+unlock after import
+      // OR we document that. Better: re-seal is done; tell user to lock and re-open once.
+      lockVault();
+      clearForeignVault();
+      setForeign(null);
+      setImportingForeign(false);
+      setForeignPass("");
+      setForeignRecovery("");
+      setOpen(false);
+      setRows([]);
+      setCodes({});
+      flashMsg(
+        added === 0
+          ? "No new codes from the other device (already present). Lock and re-open this vault."
+          : `Imported ${added} code${added === 1 ? "" : "s"} from the other device. Open the vault again to continue.`,
+      );
+    } catch (caught) {
+      // Restore best-effort: lock so we don't leave foreign DEK open.
+      lockVault();
+      setOpen(false);
+      setRows([]);
+      setError(caught instanceof Error ? caught.message : "Could not import the other device vault.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function download() {
     if (!vault) return;
     const blob = new Blob([writeCodeBackup(vault)], { type: "application/json" });
@@ -216,12 +311,19 @@ export function CodesView() {
     flashMsg("Encrypted backup downloaded. Useless without passphrase or recovery phrase.");
   }
 
+  function dismissForeign() {
+    clearForeignVault();
+    setForeign(null);
+    setImportingForeign(false);
+    flashMsg("Other-device vault dismissed. It stays in that device's local data until you sync again.");
+  }
+
   return (
     <Page width="read">
       <PageHead
         kicker="Office · Authenticator"
         title="Codes stay here."
-        lede="Time-based codes for the accounts you already have. Passphrase and recovery phrase never leave this device. Supabase only receives ciphertext."
+        lede="Time-based codes for the accounts you already have. Passphrase and recovery phrase never leave this device. Supabase only receives ciphertext. Codes merge across devices when they share the same vault."
       />
 
       {newRecoveryPhrase ? (
@@ -245,6 +347,63 @@ export function CodesView() {
             </Button>
           </div>
         </div>
+      ) : null}
+
+      {foreign && !importingForeign ? (
+        <div className="mb-6 border border-brass bg-elevated p-4">
+          <p className="text-sm font-semibold">Codes from another device</p>
+          <p className="mt-2 text-sm text-muted">
+            Sync found a vault encrypted with different keys ({foreign.entries.length}{" "}
+            {foreign.entries.length === 1 ? "code" : "codes"}). Your current vault is safe. You can import those
+            codes by unlocking the other vault once — secrets are re-encrypted under this vault and nothing is deleted.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button variant="primary" onClick={() => setImportingForeign(true)} disabled={!open}>
+              {open ? "Import from other device" : "Open this vault first, then import"}
+            </Button>
+            <Button variant="ghost" onClick={dismissForeign}>
+              Dismiss for now
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {foreign && importingForeign && open ? (
+        <form className="mb-6 space-y-3 border border-brass bg-elevated p-4" onSubmit={(event) => void importForeignVault(event)}>
+          <p className="text-sm font-semibold">Unlock the other device's vault</p>
+          <p className="text-sm text-muted">
+            Use the passphrase or recovery phrase from the other device. Codes will be copied into this vault and
+            re-encrypted. Existing codes on this device are never removed.
+          </p>
+          {foreignUseRecovery ? (
+            <Field label="Other device recovery phrase">
+              <Textarea value={foreignRecovery} onChange={(e) => setForeignRecovery(e.target.value)} required rows={3} />
+            </Field>
+          ) : (
+            <Field label="Other device passphrase">
+              <Input type="password" value={foreignPass} onChange={(e) => setForeignPass(e.target.value)} required />
+            </Field>
+          )}
+          {error ? <p className="text-sm text-rust">{error}</p> : null}
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" variant="primary" disabled={busy}>
+              {busy ? "Importing…" : "Import codes"}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setForeignUseRecovery((v) => !v);
+                setError("");
+              }}
+            >
+              {foreignUseRecovery ? "Use passphrase" : "Use recovery phrase"}
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setImportingForeign(false)}>
+              Cancel
+            </Button>
+          </div>
+        </form>
       ) : null}
 
       {!open ? (
@@ -455,7 +614,7 @@ export function CodesView() {
             <Field label="Secret or otpauth link">
               <Input type="password" value={secret} onChange={(event) => setSecret(event.target.value)} autoComplete="off" required />
             </Field>
-            {error && !changingPass && !migrationNeeded ? <p className="text-sm text-rust">{error}</p> : null}
+            {error && !changingPass && !migrationNeeded && !importingForeign ? <p className="text-sm text-rust">{error}</p> : null}
             <Button type="submit" variant="primary">
               Add
             </Button>
