@@ -147,6 +147,10 @@ function replaceById<T extends { id: string }>(items: T[], id: string, patch: Pa
   return items.map((item) => (item.id === id ? { ...item, ...patch } : item));
 }
 
+function touchVault(vault: OtpVault, entries: OtpEntry[]): OtpVault {
+  return { ...vault, entries, updatedAt: new Date().toISOString() };
+}
+
 export const useDesk = create<Store>()(
   persist(
     (set, get) => ({
@@ -428,10 +432,21 @@ export const useDesk = create<Store>()(
         })),
       setOtpVault: (otpVault) => set({ otpVault }),
       addOtpEntry: (entry) =>
-        set((state) => (state.otpVault ? { otpVault: { ...state.otpVault, entries: [entry, ...state.otpVault.entries] } } : {})),
+        set((state) =>
+          state.otpVault
+            ? { otpVault: touchVault(state.otpVault, [entry, ...state.otpVault.entries]) }
+            : {},
+        ),
       removeOtpEntry: (id) =>
         set((state) =>
-          state.otpVault ? { otpVault: { ...state.otpVault, entries: state.otpVault.entries.filter((entry) => entry.id !== id) } } : {},
+          state.otpVault
+            ? {
+                otpVault: touchVault(
+                  state.otpVault,
+                  state.otpVault.entries.filter((entry) => entry.id !== id),
+                ),
+              }
+            : {},
         ),
     }),
     {
