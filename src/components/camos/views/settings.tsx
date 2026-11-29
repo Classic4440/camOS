@@ -3,7 +3,7 @@ import { HOME_LABEL, type HomeBlock } from "@/lib/camos/types";
 import { useDesk } from "@/lib/camos/store";
 import { parseDeskFile, serializeDesk } from "@/lib/camos/backup";
 import ownerSql from "../../../../supabase/migrations/0002_owner_lock.sql?raw";
-import { downloadCloud, uploadThisBrowser, useDeskSync, type SyncState } from "@/lib/camos/sync";
+import { downloadCloud, syncNow, uploadThisBrowser, useDeskSync, type SyncState } from "@/lib/camos/sync";
 import {
   changeOwnerPassword,
   deviceLabel,
@@ -44,7 +44,9 @@ export function SettingsView() {
       />
       <section className="mb-10 border-t border-line pt-4">
         <h2 className="font-display text-2xl">Supabase</h2>
-        <p className="mt-2 text-sm text-muted">Project qeebfpsqdwrjsgoclock. {syncLine(sync)}</p>
+        <p className="mt-2 text-sm text-muted">
+          Project qeebfpsqdwrjsgoclock. Desk and encrypted codes copy here automatically when you are signed in and online. {syncLine(sync)}
+        </p>
         {sync.state === "needs-setup" ? (
           <>
             <p className="mt-3 text-sm">
@@ -63,14 +65,44 @@ export function SettingsView() {
           </>
         ) : null}
         {sync.state === "choose" ? (
+          <p className="mt-3 text-sm text-brass">
+            This browser and the cloud both have data, and this device has never synced before. Choose carefully — downloading replaces what is here; uploading replaces the cloud.
+          </p>
+        ) : null}
+        {sync.state !== "needs-setup" && sync.state !== "locked" ? (
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button onClick={() => void uploadThisBrowser()}>Upload this browser</Button>
-            <Button variant="ghost" onClick={() => void downloadCloud()}>
-              Download the cloud desk
+            <Button
+              variant="primary"
+              disabled={sync.state === "checking" || sync.state === "saving"}
+              onClick={() => {
+                void syncNow().then(() => flashMsg("Sync finished."));
+              }}
+            >
+              {sync.state === "checking" || sync.state === "saving" ? "Syncing…" : "Sync now"}
+            </Button>
+            <Button
+              disabled={sync.state === "checking" || sync.state === "saving"}
+              onClick={() => {
+                void uploadThisBrowser().then(() => flashMsg("This device was pushed to Supabase."));
+              }}
+            >
+              Push this device
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={sync.state === "checking" || sync.state === "saving"}
+              onClick={() => {
+                void downloadCloud().then(() => flashMsg("Cloud desk loaded onto this device."));
+              }}
+            >
+              Pull from cloud
             </Button>
           </div>
         ) : null}
         {sync.state === "offline" ? <p className="mt-3 text-sm text-rust">{sync.error} This browser still has the records.</p> : null}
+        <p className="mt-3 text-sm text-muted">
+          On a phone that already has your codes: open Settings and tap <strong>Push this device</strong> once so the cloud has the latest vault. On a new device, sign in — it will pull automatically if empty, or use <strong>Pull from cloud</strong>.
+        </p>
       </section>
       <InvitePanel />
       <section className="space-y-4 border-t border-line pt-4">
