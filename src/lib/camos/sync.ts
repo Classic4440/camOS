@@ -23,6 +23,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let applying = false;
 let started = false;
 let lastSent = "";
+let onlineBound = false;
 
 function emit(next: SyncState) {
   snapshot = next;
@@ -72,9 +73,28 @@ export function clearForeignVault(): void {
   storeForeignVault(null);
 }
 
+/** True when this browser has no real codes vault yet (safe to auto-pull cloud). */
+function localLooksFresh(): boolean {
+  const desk = useDesk.getState();
+  return desk.otpVault == null;
+}
+
 export function startDeskSync(): void {
-  if (started || typeof window === "undefined") {
-    if (started) void reconcile();
+  if (typeof window === "undefined") return;
+
+  if (!onlineBound) {
+    onlineBound = true;
+    window.addEventListener("online", () => {
+      if (currentOwner()) void reconcile();
+    });
+    // Visibility resume (phone unlocked / tab focused) also re-check.
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && currentOwner()) void reconcile();
+    });
+  }
+
+  if (started) {
+    void reconcile();
     return;
   }
   started = true;
@@ -97,6 +117,12 @@ export function startDeskSync(): void {
   });
 }
 
+/** Force a full reconcile now (manual Sync button). */
+export async function syncNow(): Promise<void> {
+  emit({ state: "checking" });
+  await reconcile();
+}
+
 async function reconcile() {
   const token = await accessToken();
   const owner = currentOwner();
@@ -115,11 +141,19 @@ async function reconcile() {
     return;
   }
   if (!remote.desk || !remote.updatedAt) {
+    // Cloud empty — push this device so other devices can pull later.
     await pushCurrent();
     return;
   }
   const local = stamp(owner.id);
   if (!local) {
+    // New device (or cleared storage).
+    // If there is no local codes vault yet, auto-pull so Codes is not empty.
+    if (localLooksFresh()) {
+      applyRemote(owner.id, remote.desk, remote.updatedAt);
+      return;
+    }
+    // Local already has a vault the user created here — ask rather than overwrite.
     emit({ state: "choose" });
     return;
   }
