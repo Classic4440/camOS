@@ -222,6 +222,47 @@ export async function changeVaultPassphrase(
   };
 }
 
+export type PlainOtpSecret = {
+  id: string;
+  issuer: string;
+  account: string;
+  secret: string;
+  created: string;
+};
+
+/**
+ * Unlock a vault temporarily, decrypt all entry secrets, then restore the previous open DEK.
+ * Used to import codes from a foreign (other-device) vault without leaving the local vault locked.
+ */
+export async function extractSecretsFromVault(
+  vault: OtpVault,
+  credential: { kind: "passphrase"; value: string } | { kind: "recovery"; value: string },
+): Promise<PlainOtpSecret[]> {
+  const previous = openDek;
+  try {
+    if (credential.kind === "recovery") {
+      await unlockVaultWithRecovery(vault, credential.value);
+    } else {
+      await unlockVault(vault, credential.value);
+    }
+    const key = openDek;
+    if (!key) throw new Error("The vault did not open.");
+    const out: PlainOtpSecret[] = [];
+    for (const entry of vault.entries) {
+      out.push({
+        id: entry.id,
+        issuer: entry.issuer,
+        account: entry.account,
+        secret: await openSeal(key, entry.cipher, entry.iv),
+        created: entry.created,
+      });
+    }
+    return out;
+  } finally {
+    openDek = previous;
+  }
+}
+
 export function readCodeBackup(text: string): OtpVault {
   const parsed = JSON.parse(text) as { camosCodes?: unknown; vault?: OtpVault };
   const vault = parsed.camosCodes === 1 ? parsed.vault : null;
