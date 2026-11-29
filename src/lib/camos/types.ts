@@ -280,6 +280,9 @@ export interface OtpVaultV1 {
   check: string;
   checkIv: string;
   entries: OtpEntry[];
+  /** Optional stable identity for cross-device merge (derived if missing). */
+  vaultId?: string;
+  updatedAt?: string;
 }
 
 /**
@@ -296,6 +299,10 @@ export interface OtpVaultV2 {
   dekCipherRec: string;
   dekIvRec: string;
   entries: OtpEntry[];
+  /** Stable identity so the same vault merges across devices. */
+  vaultId?: string;
+  /** Last time entries were added or removed. */
+  updatedAt?: string;
 }
 
 export type OtpVault = OtpVaultV1 | OtpVaultV2;

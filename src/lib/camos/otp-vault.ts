@@ -74,6 +74,15 @@ async function unwrapDek(kek: CryptoKey, cipher: string, iv: string): Promise<Cr
   return importDek(plain);
 }
 
+/** Stable identity for a vault so the same ciphertext can be recognised across devices. */
+export function vaultIdentity(vault: OtpVault): string {
+  if (vault.vaultId) return vault.vaultId;
+  if (vault.version === 2) {
+    return `v2:${vault.passSalt}:${vault.recoverySalt}:${vault.dekCipherPass.slice(0, 24)}`;
+  }
+  return `v1:${vault.salt}:${vault.check.slice(0, 24)}`;
+}
+
 export type CreateVaultResult = { vault: OtpVaultV2; recoveryPhrase: string };
 
 /** Create a v2 vault. Returns the vault (ciphertext only) and a one-time recovery phrase. */
@@ -94,10 +103,13 @@ export async function createVault(passphrase: string): Promise<CreateVaultResult
   await seal(dek, CHECK);
 
   openDek = dek;
+  const now = new Date().toISOString();
   return {
     recoveryPhrase,
     vault: {
       version: 2,
+      vaultId: crypto.randomUUID(),
+      updatedAt: now,
       passSalt: encode(passSalt),
       recoverySalt: encode(recoverySalt),
       dekCipherPass: passWrap.cipher,
@@ -176,7 +188,7 @@ export async function migrateVaultToV2(
   }
   return {
     ...created,
-    vault: { ...created.vault, entries: nextEntries },
+    vault: { ...created.vault, entries: nextEntries, updatedAt: new Date().toISOString() },
     entries: nextEntries,
   };
 }
@@ -206,6 +218,7 @@ export async function changeVaultPassphrase(
     passSalt: encode(passSalt),
     dekCipherPass: passWrap.cipher,
     dekIvPass: passWrap.iv,
+    updatedAt: new Date().toISOString(),
   };
 }
 

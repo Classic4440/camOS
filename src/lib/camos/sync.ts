@@ -1,10 +1,12 @@
 import { useSyncExternalStore } from "react";
-import { deskSnapshot } from "./backup";
+import { deskSnapshot, mergeOtpVault } from "./backup";
 import { accessToken, currentOwner } from "./owner-session";
 import { claimOwner, fetchRemoteDesk, saveRemoteDesk } from "./remote";
 import { useDesk } from "./store";
+import type { DeskData, OtpVault } from "./types";
 
 const STAMP = "camos-supabase-at";
+const FOREIGN_VAULT_KEY = "camos-foreign-otp-vault";
 
 export type SyncState =
   | { state: "checking" }
@@ -44,6 +46,30 @@ function setStamp(userId: string, value: string) {
   localStorage.setItem(stampKey(userId), value);
   // Keep legacy key for older builds during transition.
   localStorage.setItem(STAMP, value);
+}
+
+function storeForeignVault(vault: OtpVault | null) {
+  try {
+    if (!vault) localStorage.removeItem(FOREIGN_VAULT_KEY);
+    else localStorage.setItem(FOREIGN_VAULT_KEY, JSON.stringify(vault));
+  } catch {
+    // ignore quota / private mode
+  }
+}
+
+/** Pending foreign vault from another device (different keys). Used by stage-2 import UI. */
+export function readForeignVault(): OtpVault | null {
+  try {
+    const raw = localStorage.getItem(FOREIGN_VAULT_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as OtpVault;
+  } catch {
+    return null;
+  }
+}
+
+export function clearForeignVault(): void {
+  storeForeignVault(null);
 }
 
 export function startDeskSync(): void {
@@ -101,16 +127,40 @@ async function reconcile() {
     applyRemote(owner.id, remote.desk, remote.updatedAt);
     return;
   }
+  // Even when local is newer (or equal), still merge vault entries so codes added on
+  // another device while offline are not lost when we next push.
+  const localVault = useDesk.getState().otpVault;
+  const merged = mergeOtpVault(localVault, remote.desk.otpVault);
+  if (merged.addedFromRemote > 0 || merged.foreignVault) {
+    applying = true;
+    if (merged.vault !== localVault) {
+      useDesk.getState().setOtpVault(merged.vault);
+    }
+    if (merged.foreignVault) storeForeignVault(merged.foreignVault);
+    applying = false;
+    // Push the merged vault up so both sides converge.
+    await pushCurrent();
+    return;
+  }
   emit({ state: "saved", at: local });
 }
 
-function applyRemote(userId: string, desk: ReturnType<typeof deskSnapshot>, at: string) {
+function applyRemote(userId: string, desk: DeskData, at: string) {
+  const localVault = useDesk.getState().otpVault;
+  const merged = mergeOtpVault(localVault, desk.otpVault);
+  if (merged.foreignVault) storeForeignVault(merged.foreignVault);
+
   applying = true;
-  useDesk.getState().replaceDesk(desk);
+  useDesk.getState().replaceDesk({ ...desk, otpVault: merged.vault });
   setStamp(userId, at);
   lastSent = JSON.stringify(deskSnapshot(useDesk.getState()));
   applying = false;
   emit({ state: "saved", at });
+
+  // If we pulled in remote entries into the local vault, push so cloud has the union.
+  if (merged.addedFromRemote > 0) {
+    void pushCurrent();
+  }
 }
 
 async function pushCurrent() {
