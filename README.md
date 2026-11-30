@@ -76,12 +76,12 @@ camOS is a **private, single-owner desk**. It is not a multi-user product.
 
 | Layer | Behaviour |
 |-------|-----------|
-| **Front door** | Every visit is gated by the **Owner Lock** (email + password via Supabase Auth). Unauthenticated users never reach the desk. |
+| **Front door** | Every visit is gated by the **Owner Lock** (email + password through this app's own Better Auth server). Unauthenticated users never reach the desk. |
 | **Sign-up** | Public registration is **closed**. New accounts are blocked on the frontend and by a database trigger after the first owner exists. |
 | **Inside** | After successful sign-in the full desk loads (sidebar, workspaces, sync). |
 | **`/codes`** | Internal **authenticator backup** tool (TOTP secrets for GitHub, Discord, etc.). Not the login MFA step. Only reachable after sign-in. |
 
-There is no MFA challenge on the Owner Lock login screen — only standard Supabase email/password.
+There is no MFA challenge on the Owner Lock login screen — only this app's standard email/password flow.
 
 ---
 
