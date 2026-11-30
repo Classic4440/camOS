@@ -249,7 +249,7 @@ Production origin: `https://camos.uwon.workers.dev`.
 
 camOS is the central, private, single-owner operating system. It intentionally keeps its own Better Auth server, session cookies, owner gate and privileged desk workflows. It is **not** a member of the creative apps' shared Supabase Auth identity group.
 
-The creative-app shared identity covers LANES, NoteLab2 and CAM Studio on Supabase project `adglpnjjavgohrriieme`. LANES now uses Supabase Auth for its account identity; its Better Auth/Grok layer remains for platform gate and connector access. Do not add the CAM OS origin to that project's Auth redirect allow-list, reuse creative-app sessions here, or expose camOS session tokens / vault / authenticator data to creative apps.
+The creative-app Supabase identity is used for app sign-in by NoteLab2 and CAM Studio. LANES has a Supabase account control for cloud sync/media, but its main app gate still uses Better Auth/Grok; users may therefore encounter two separate LANES sessions until the single-session migration is complete. Do not add the CAM OS origin to that project's Auth redirect allow-list, reuse creative-app sessions here, or expose camOS session tokens / vault / authenticator data to creative apps.
 
 The owner desk may orchestrate links and hand-offs between applications, but integrations must use explicit, scoped APIs and least-privilege authorization. A shared domain, browser session, or Supabase project does not grant cross-application access.
 
