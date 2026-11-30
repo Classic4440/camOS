@@ -49,7 +49,7 @@ export const PROJECT_CATALOGUE: CatalogueEntry[] = [
     stack: "React, Vite, TypeScript, Cloudflare Workers",
     status: "active",
     href: "https://lanes.uwon.workers.dev",
-    notes: "Repo: Classic4440/lanes (public).",
+    notes: "Repo: Classic4440/lanes (public). Shared Supabase Auth is now wired for the same creative-app identity as NoteLab2 and CAM Studio. Local-first IndexedDB DAW projects now mirror versioned project/track/clip/MIDI manifests to private `lanes_projects` snapshots with owner RLS and optimistic revision checks. Original audio blobs and waveform caches remain local; cross-device media transfer and live browser verification are still pending.",
     legacy: { summary: "Creative audio studio for playlists and arrangement lanes.", stack: "React, Vite, TypeScript" },
   },
   {
