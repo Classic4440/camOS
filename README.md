@@ -23,7 +23,7 @@ Active (worked on in the last weeks):
 | **[NoteLab2](https://github.com/Classic4440/NoteLab2)** | Private | Creation + learning workspace: FL Studio recipes, composer engines, Uganda instrumental packs, Vocal Lab / Vocal Repair, piano roll, AI Studio. Offline PWA, five themes | Creation, generation, vocals, “Send to Lanes” |
 | **[lanes](https://github.com/Classic4440/lanes)** | Public | Deep audio analysis + multi-track studio (tempo, key, stems, MIDI, arrangement) | Analysis, stems, MIDI conversion, timeline |
 | **[camleinad](https://github.com/Classic4440/camleinad)** | Private | Public artist website: releases, player, videos, journal, admin (hero slides, Producer's Cut), lyric videos built by GitHub Actions | What fans see on the public site |
-| **[CamStudio](https://github.com/Classic4440/CamStudio)** | Private | CAM Studio: local-first browser studio (import, mic capture, multitrack editing, vocal effects, WAV render, CAMX backup). Release 0.1; no Supabase backend yet | Browser studio work |
+| **[CamStudio](https://github.com/Classic4440/CamStudio)** | Private | CAM Studio: local-first browser studio (import, mic capture, multitrack editing, vocal effects, WAV render, CAMX backup) with optional shared creative-app Supabase integration | Browser studio work |
 
 Reference only (do not build on these):
 
@@ -204,7 +204,7 @@ Dev server listens on `0.0.0.0:8080`.
 
 ## Deployment & secrets
 
-- **Live:** Cloudflare Workers → `camOS.uwon.workers.dev`
+- **Live:** Cloudflare Workers → `camos.uwon.workers.dev`
 - **Backend:** Supabase (RLS locked to `authenticated` after owner migration)
 - Never commit `.env` or real secrets. Platform injects values at deploy time.
 - Service-role keys and sensitive secrets belong only in Cloudflare Worker secrets / server-side code.
