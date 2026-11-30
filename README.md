@@ -252,3 +252,8 @@ camOS is the central, private, single-owner operating system. It intentionally k
 The creative-app shared identity covers LANES, NoteLab2 and CAM Studio on Supabase project `adglpnjjavgohrriieme`. LANES now uses Supabase Auth for its account identity; its Better Auth/Grok layer remains for platform gate and connector access. Do not add the CAM OS origin to that project's Auth redirect allow-list, reuse creative-app sessions here, or expose camOS session tokens / vault / authenticator data to creative apps.
 
 The owner desk may orchestrate links and hand-offs between applications, but integrations must use explicit, scoped APIs and least-privilege authorization. A shared domain, browser session, or Supabase project does not grant cross-application access.
+
+
+## Creative-app integration status (2026-11-30)
+
+LANES, NoteLab2 and CAM Studio now share the same Supabase Auth project for account credentials. LANES mirrors versioned DAW project manifests (arrangement, clips, MIDI metadata and asset descriptors) to private owner-scoped cloud snapshots with optimistic revision checks. LANES audio source blobs and waveform caches remain local to each browser; cross-device media transfer is a separate unfinished phase. CAM OS remains outside the creative-app Auth project and must not receive their browser sessions or credentials.
