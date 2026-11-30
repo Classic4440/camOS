@@ -59,7 +59,7 @@ export const PROJECT_CATALOGUE: CatalogueEntry[] = [
     stack: "React, Vite, TypeScript, Web Audio, IndexedDB, Supabase",
     status: "active",
     href: "https://camstudio.uwon.workers.dev",
-    notes: "Repo: Classic4440/CamStudio (private). Local-first studio with optional shared Supabase cloud project. LANES, NoteLab2 and CAM Studio now use the same creative-app Supabase Auth project for account credentials; CAM OS remains separate. LANES cloud DAW project sync is still pending. Browser/device audio verification remains distinct from CI.",
+    notes: "Repo: Classic4440/CamStudio (private). Local-first studio with optional shared Supabase cloud project. LANES, NoteLab2 and CAM Studio now use the same creative-app Supabase Auth project for account credentials; CAM OS remains separate. LANES metadata/MIDI cloud snapshots are implemented; private audio-asset cloud transfer is still pending. Browser/device audio verification remains distinct from CI.",
   },
   {
     id: "proj-camstudio-earlier",
