@@ -19,7 +19,7 @@ export const PROJECT_CATALOGUE: CatalogueEntry[] = [
     summary: "Private single-owner operating desk: tasks, releases, brand, ledger, vault, authenticator codes. Owner Lock sign-in, public sign-up closed.",
     stack: "React 19, TanStack Start, Supabase, Cloudflare Workers",
     status: "active",
-    href: "https://camOS.uwon.workers.dev",
+    href: "https://camos.uwon.workers.dev",
     notes: "Repo: Classic4440/camOS (public). Start here for the map of the whole CAM stack.",
   },
   {
@@ -38,7 +38,7 @@ export const PROJECT_CATALOGUE: CatalogueEntry[] = [
     summary: "Creation and learning workspace for FL Studio: full-song arrangements, phrase-based composer engines, Uganda instrumental packs, Vocal Lab and Vocal Repair, piano roll, AI Studio. Works offline as a PWA. Five themes (dark, light, paper, midnight, forest).",
     stack: "React 18, TypeScript, Vite, Tailwind, Tone.js, Supabase, Cloudflare Workers",
     status: "active",
-    href: "https://notelab2.uwon.workers.dev",
+    href: "https://notelab.uwon.workers.dev",
     notes: "Repo: Classic4440/NoteLab2 (private). Architecture: docs/SYSTEM_MAP.md and docs/COMPOSER_ENGINE.md in that repo. Installs, tests and builds run in GitHub Actions.",
     legacy: { summary: "Audio analyzer for BPM and moving production visuals.", stack: "Web audio" },
   },
@@ -55,11 +55,11 @@ export const PROJECT_CATALOGUE: CatalogueEntry[] = [
   {
     id: "proj-camstudio",
     name: "CAM Studio",
-    summary: "Local-first browser studio: source import, dry microphone capture, non-destructive multitrack editing, native vocal effects, 52 starting chains, stereo WAV render, portable CAMX backup and restore.",
-    stack: "React, Vite, TypeScript, Web Audio, IndexedDB",
+    summary: "Local-first browser studio with optional shared Supabase cloud integration: source import, dry microphone capture, non-destructive multitrack editing, vocal effects, stereo WAV render, portable CAMX backup and restore.",
+    stack: "React, Vite, TypeScript, Web Audio, IndexedDB, Supabase",
     status: "active",
-    href: "",
-    notes: "Repo: Classic4440/CamStudio (private). Release 0.1, not full master-spec. No Supabase backend connected. Build, microphone and browser tests are recorded as NOT RUN in its build ledger until evidence is added. CI pipeline (typecheck, lint, test, build, deploy) was added 2026-11-29.",
+    href: "https://camstudio.uwon.workers.dev",
+    notes: "Repo: Classic4440/CamStudio (private). Local-first studio with optional shared Supabase cloud project. CAM Studio shares the creative-app Supabase Auth project with NoteLab2; LANES migration is pending and CAM OS is separate. Browser/device audio verification remains distinct from CI.",
   },
   {
     id: "proj-camstudio-earlier",
