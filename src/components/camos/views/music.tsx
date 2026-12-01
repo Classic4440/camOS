@@ -16,8 +16,6 @@ import { Button, Empty, Field, Input, Page, Panel, Select, Textarea, parseAmount
 export function MusicView() {
   const releases = useDesk((state) => state.releases);
   const settings = useDesk((state) => state.settings);
-  const sessions = useDesk((state) => state.sessions);
-  const royalties = useDesk((state) => state.royalties);
   const composer = useDesk((state) => state.composer);
   const closeComposer = useDesk((state) => state.closeComposer);
   const openComposer = useDesk((state) => state.openComposer);
