@@ -228,7 +228,7 @@ export async function syncNow(): Promise<void> {
 async function waitForDeskHydration(): Promise<void> {
   if (useDesk.persist.hasHydrated()) return;
   await new Promise<void>((resolve) => {
-    let unsubscribe = () => undefined;
+    let unsubscribe: () => void = () => {};
     unsubscribe = useDesk.persist.onFinishHydration(() => {
       unsubscribe();
       resolve();
