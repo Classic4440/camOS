@@ -29,6 +29,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let applying = false;
 let started = false;
 let lastSent = "";
+let lastSyncedOwnerId: string | null = null;
 let onlineBound = false;
 
 function emit(next: SyncState) {
@@ -160,6 +161,7 @@ function prepareLocalDeskForOwner(userId: string): boolean {
       useDesk.getState().replaceDesk(selection.desk);
       applying = false;
       lastSent = "";
+      lastSyncedOwnerId = null;
       if (!previousOwnerId) {
         const legacyStamp = localStorage.getItem(STAMP);
         if (legacyStamp && !localStorage.getItem(stampKey(userId))) {
@@ -279,6 +281,7 @@ async function reconcile() {
       emit({ state: "choose" });
       return;
     }
+    lastSyncedOwnerId = owner.id;
     await pushCurrent();
     return;
   }
@@ -300,6 +303,7 @@ async function reconcile() {
   }
   // Even when local is newer (or equal), still merge vault entries so codes added on
   // another device while offline are not lost when we next push.
+  lastSyncedOwnerId = owner.id;
   const localVault = useDesk.getState().otpVault;
   const merged = mergeOtpVault(localVault, remote.desk.otpVault);
   if (merged.addedFromRemote > 0 || merged.foreignVault) {
@@ -326,6 +330,7 @@ function applyRemote(userId: string, desk: DeskData, at: string) {
   useDesk.getState().replaceDesk({ ...desk, projects: mergeCatalogue(desk.projects ?? []), otpVault: merged.vault });
   setStamp(userId, at);
   lastSent = JSON.stringify(deskSnapshot(useDesk.getState()));
+  lastSyncedOwnerId = userId;
   applying = false;
   emit({ state: "saved", at });
 
@@ -335,7 +340,7 @@ function applyRemote(userId: string, desk: DeskData, at: string) {
   }
 }
 
-async function pushCurrent() {
+async function pushCurrent(force = false) {
   await waitForDeskHydration();
   const token = await accessToken();
   const owner = currentOwner();
@@ -347,6 +352,11 @@ async function pushCurrent() {
     emit({ state: "offline", at: null, error: "Could not isolate this account’s local desk." });
     return;
   }
+  if (!force && lastSyncedOwnerId !== owner.id) {
+    await reconcile();
+    return;
+  }
+  if (force) lastSyncedOwnerId = owner.id;
   const result = await saveRemoteDesk(token, owner.id, useDesk.getState());
   if (currentOwner()?.id !== owner.id) return;
   if (!result.ok) {
@@ -354,13 +364,14 @@ async function pushCurrent() {
     return;
   }
   setStamp(owner.id, result.updatedAt);
+  lastSyncedOwnerId = owner.id;
   lastSent = JSON.stringify(deskSnapshot(useDesk.getState()));
   emit({ state: "saved", at: result.updatedAt });
 }
 
 export async function uploadThisBrowser(): Promise<void> {
   emit({ state: "saving" });
-  await pushCurrent();
+  await pushCurrent(true);
 }
 
 export async function downloadCloud(): Promise<void> {
