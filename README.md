@@ -2,7 +2,7 @@
 
 **The personal operating desk for Cam Leinad / DanielMac.**
 
-camOS is the private command centre that manages day-to-day life and work: music releases, brand, tasks, ledger, vault, lab, ideas, marketing, analytics and authenticator codes. Everything else in the CAM stack feeds into or is directed from here.
+camOS is the private, invitation-only command centre that manages day-to-day life and work: music releases, brand, tasks, ledger, vault, lab, ideas, marketing, analytics and authenticator codes. Each invited member gets a separate desk; the admin manages access.
 
 - **Live app:** https://camos.uwon.workers.dev  
 - **Repository:** https://github.com/Classic4440/camOS (`main`)
@@ -72,16 +72,16 @@ camOS sits in the middle of daily operations. Music created in NoteLab2 and refi
 
 ## Access model
 
-camOS is a **private, single-owner desk**. It is not a multi-user product.
+camOS is a **private, invitation-only multi-user desk**. Each authenticated account owns one desk row (`id = auth.uid()::text`), and row-level security scopes desk data to that account.
 
 | Layer | Behaviour |
 |-------|-----------|
-| **Front door** | Every visit is gated by the **Owner Lock** (email + password through this app's own Better Auth server). Unauthenticated users never reach the desk. |
-| **Sign-up** | Public registration is **closed**. New accounts are blocked on the frontend and by a database trigger after the first owner exists. |
-| **Inside** | After successful sign-in the full desk loads (sidebar, workspaces, sync). |
+| **Front door** | Every visit is gated by the **Owner Lock**, which signs in directly with Supabase Auth (email + password) against the CamOS-specific project. Unauthenticated users never reach the desk. |
+| **Sign-up** | Public self-service registration is intended to remain **disabled in Supabase Auth settings**. The admin invites members through the server-side `invite-user` Edge Function; the function verifies the caller's user token and `profiles.role = 'admin'` before using the service-role key. Migration `0004` removes the old single-user signup trigger to allow invited members. |
+| **Inside** | Each member receives a private desk row. The admin role can manage invitations; regular members cannot change their own role. The column-level profile update restriction is in migration `0005_fix_profiles_policies.sql`. |
 | **`/codes`** | Internal **authenticator backup** tool (TOTP secrets for GitHub, Discord, etc.). Not the login MFA step. Only reachable after sign-in. |
 
-There is no MFA challenge on the Owner Lock login screen — only this app's standard email/password flow.
+The Owner Lock login screen does not currently enforce an MFA challenge. `/codes` is a separate AES-GCM-encrypted TOTP backup vault protected by its own passphrase and recovery phrase; it is not login MFA. The Owner Lock session is a Supabase Auth access/refresh token pair stored in browser localStorage. The app-local Better Auth/Grok integration remains a separate server/connector identity path.
 
 ---
 
@@ -146,7 +146,7 @@ Built by and for Cam Leinad and the CAM ALL MAY team under the Classic Brand lab
 | Styling & UI | Tailwind CSS v4, Radix, lucide-react, cmdk, sonner, vaul, recharts |
 | State & forms | zustand, react-hook-form, zod |
 | Backend & data | Supabase, PostgreSQL (pg, Kysely, PGlite) |
-| Auth | App-local Better Auth + Owner Lock gate; separate from creative-app Supabase Auth |
+| Auth | Supabase Auth Owner Lock + separate app-local Better Auth/Grok connector identity; separate from creative-app shared Supabase Auth |
 | Hosting | Cloudflare Workers (live), Vercel config included |
 | Quality | ESLint, Prettier, Playwright, Node test runner |
 
