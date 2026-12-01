@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Menu, Moon, Search, Sun, X } from "lucide-react";
@@ -6,7 +6,7 @@ import { formatLongToday } from "@/lib/camos/format";
 import { searchDesk, type SearchHit } from "@/lib/camos/calc";
 import { useDesk } from "@/lib/camos/store";
 import { ensureOwner, useOwnerSession } from "@/lib/camos/owner-session";
-import { startDeskSync } from "@/lib/camos/sync";
+import { isDeskOwnerPrepared, startDeskSync, useDeskSync } from "@/lib/camos/sync";
 import { OwnerLock } from "@/components/camos/owner-lock";
 import { cn } from "@/lib/utils";
 import { Button, Input } from "@/components/camos/ui";
@@ -62,6 +62,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const setTheme = useDesk((state) => state.setTheme);
   const flash = useDesk((state) => state.flash);
   const owner = useOwnerSession();
+  const sync = useDeskSync();
   const [menu, setMenu] = useState(false);
   const [palette, setPalette] = useState(false);
   const [help, setHelp] = useState(false);
@@ -88,7 +89,7 @@ export function Shell({ children }: { children: ReactNode }) {
     return unsub;
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (owner.status === "in") startDeskSync();
   }, [owner.status]);
 
@@ -140,6 +141,17 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [navigate]);
 
   // Auth guard: unauthenticated visitors never see the desk or /codes.
+  if (owner.status === "in" && !isDeskOwnerPrepared()) {
+    return (
+      <div className="grid h-dvh place-items-center bg-paper px-6 text-sm text-muted">
+        <div className="max-w-sm text-center">
+          <p>Preparing this account’s private desk.</p>
+          {sync.state === "offline" ? <p className="mt-2 text-rust">{sync.error}</p> : null}
+        </div>
+      </div>
+    );
+  }
+
   if (owner.status !== "in") {
     return owner.status === "loading" ? (
       <div className="grid h-dvh place-items-center bg-paper text-sm text-muted">Checking the lock.</div>
