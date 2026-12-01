@@ -41,6 +41,9 @@ jobs:
       - name: TypeScript
         run: npm run typecheck
 
+      - name: Focused OTP vault test diagnostics
+        run: npm run test:otp
+
       - name: Unit and invariant tests
         run: npm test
 
