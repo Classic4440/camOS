@@ -149,7 +149,7 @@ Built by and for Cam Leinad and the CAM ALL MAY team under the Classic Brand lab
 | State & forms | zustand, react-hook-form, zod |
 | Backend & data | Supabase, PostgreSQL (pg, Kysely, PGlite) |
 | Auth | Supabase Auth Owner Lock + separate app-local Better Auth/Grok connector identity; separate from creative-app shared Supabase Auth |
-| Hosting | Cloudflare Workers (live), Vercel config included |
+| Hosting | Live `workers.dev` hostname; repository Nitro preset is Vercel, with no Wrangler config checked in |
 | Quality | ESLint, Prettier, Playwright, Node test runner |
 
 ---
@@ -181,7 +181,7 @@ camOS/
 
 ## Getting started
 
-Requires **Node 22**.
+Requires **Node 22.12 or newer**.
 
 ```bash
 npm install
@@ -198,6 +198,8 @@ Dev server listens on `0.0.0.0:8080`.
 | `npm run db:migrate` | Apply migrations |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | ESLint |
+| `npm run audit:deps` | Fail on high or critical dependency advisories |
+| `npm run test:otp` | Focused encrypted OTP-vault tests |
 | `npm run format` | Prettier |
 | `npm run check:auth` | Auth invariant check |
 | `npm test` | Tests |
