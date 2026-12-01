@@ -245,6 +245,7 @@ export async function changeOwnerPassword(password: string): Promise<{ ok: true 
 }
 
 export async function signOutOwner(everywhere = false): Promise<void> {
+  lockVault();
   const token = tokens?.access_token;
   if (token) {
     await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
