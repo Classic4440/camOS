@@ -279,6 +279,7 @@ function tokenIdentityKey(token: string): string {
         }
       }
     } catch {
+      // Treat malformed JWT payloads as opaque tokens and key by the full token hash.
       return createHash("sha256").update(token).digest("base64url");
     }
   }
