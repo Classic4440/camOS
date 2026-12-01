@@ -2,7 +2,7 @@ name: camOS CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, audit/ci-and-access-docs]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -36,6 +36,9 @@ jobs:
         run: |
           npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
           node -e 'const a=require(process.env.RUNNER_TEMP+"/npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities||{})) { console.log(name+" | "+v.severity+" | direct="+v.isDirect+" | range="+v.range+" | fix="+JSON.stringify(v.fixAvailable)); for (const item of v.via||[]) if (typeof item==="object") console.log("  "+item.title+" | "+item.url); }'
+
+      - name: Dependency audit gate
+        run: npm run audit:deps
 
       - name: Build with the repository's configured Nitro preset
         run: npm run build
