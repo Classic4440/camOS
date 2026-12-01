@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, recordSecurityEvent } from "./remote";
+import { lockVault } from "./otp-vault";
 
 const STORAGE = "camos-owner-session";
 
@@ -45,6 +46,7 @@ function readStored(): Tokens | null {
 }
 
 function writeStored(next: Tokens | null) {
+  if (!next || (tokens && next && tokens.user.id !== next.user.id)) lockVault();
   tokens = next;
   if (!next) localStorage.removeItem(STORAGE);
   else localStorage.setItem(STORAGE, JSON.stringify(next));
@@ -203,22 +205,6 @@ export async function signInOwner(email: string, password: string): Promise<{ ok
   return { ok: true };
 }
 
-export async function createOwner(email: string, password: string): Promise<{ ok: true; pending: boolean } | { ok: false; error: string }> {
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
-    method: "POST",
-    headers: authHeaders(),
-    body: JSON.stringify({ email, password }),
-  });
-  if (!response.ok) return { ok: false, error: await errorText(response) };
-  const body = (await response.json()) as unknown;
-  const next = tokensFrom(body);
-  if (next) {
-    writeStored(next);
-    return { ok: true, pending: false };
-  }
-  return { ok: true, pending: true };
-}
-
 export async function recoverOwner(email: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const response = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
     method: "POST",
@@ -243,6 +229,7 @@ export async function changeOwnerPassword(password: string): Promise<{ ok: true 
 }
 
 export async function signOutOwner(everywhere = false): Promise<void> {
+  lockVault();
   const token = tokens?.access_token;
   if (token) {
     await fetch(`${SUPABASE_URL}/auth/v1/logout`, {

@@ -1,12 +1,17 @@
 import { mergeCatalogue } from "./catalogue";
 import { useSyncExternalStore } from "react";
-import { deskSnapshot, mergeOtpVault } from "./backup";
+import { deskSnapshot, mergeOtpVault, parseDeskFile } from "./backup";
+import { canPushForOwner, resolveOwnerDesk } from "./local-owner";
+import { lockVault } from "./otp-vault";
+import { seed } from "./seed";
 import { accessToken, currentOwner } from "./owner-session";
 import { claimOwner, fetchRemoteDesk, saveRemoteDesk } from "./remote";
 import { useDesk } from "./store";
 import type { DeskData, OtpVault } from "./types";
 
 const STAMP = "camos-supabase-at";
+const LOCAL_OWNER_KEY = "camos-local-owner-id";
+const LOCAL_DESK_PREFIX = "camos-local-desk:";
 const FOREIGN_VAULT_KEY = "camos-foreign-otp-vault";
 
 export type SyncState =
@@ -24,6 +29,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let applying = false;
 let started = false;
 let lastSent = "";
+let lastSyncedOwnerId: string | null = null;
 let onlineBound = false;
 
 function emit(next: SyncState) {
@@ -38,7 +44,7 @@ function stampKey(userId: string): string {
 function stamp(userId?: string | null): string | null {
   try {
     if (!userId) return localStorage.getItem(STAMP);
-    return localStorage.getItem(stampKey(userId)) ?? localStorage.getItem(STAMP);
+    return localStorage.getItem(stampKey(userId));
   } catch {
     return null;
   }
@@ -46,14 +52,18 @@ function stamp(userId?: string | null): string | null {
 
 function setStamp(userId: string, value: string) {
   localStorage.setItem(stampKey(userId), value);
-  // Keep legacy key for older builds during transition.
-  localStorage.setItem(STAMP, value);
+  // Do not retain a browser-global timestamp that could be mistaken for another account.
 }
 
-function storeForeignVault(vault: OtpVault | null) {
+function foreignVaultKey(userId: string): string {
+  return `${FOREIGN_VAULT_KEY}:${userId}`;
+}
+
+function storeForeignVault(vault: OtpVault | null, userId: string) {
   try {
-    if (!vault) localStorage.removeItem(FOREIGN_VAULT_KEY);
-    else localStorage.setItem(FOREIGN_VAULT_KEY, JSON.stringify(vault));
+    const key = foreignVaultKey(userId);
+    if (!vault) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(vault));
   } catch {
     // ignore quota / private mode
   }
@@ -61,8 +71,10 @@ function storeForeignVault(vault: OtpVault | null) {
 
 /** Pending foreign vault from another device (different keys). Used by stage-2 import UI. */
 export function readForeignVault(): OtpVault | null {
+  const owner = currentOwner();
+  if (!owner) return null;
   try {
-    const raw = localStorage.getItem(FOREIGN_VAULT_KEY);
+    const raw = localStorage.getItem(foreignVaultKey(owner.id));
     if (!raw) return null;
     return JSON.parse(raw) as OtpVault;
   } catch {
@@ -71,17 +83,120 @@ export function readForeignVault(): OtpVault | null {
 }
 
 export function clearForeignVault(): void {
-  storeForeignVault(null);
+  const owner = currentOwner();
+  if (owner) storeForeignVault(null, owner.id);
 }
 
 /** True when this browser has no real codes vault yet (safe to auto-pull cloud). */
 function localLooksFresh(): boolean {
   const desk = useDesk.getState();
-  return desk.otpVault == null;
+  return desk.otpVault == null && [
+    desk.tasks, desk.decisions, desk.releases, desk.sessions, desk.royalties,
+    desk.customers, desk.orders, desk.inventory, desk.quotes, desk.bugs,
+    desk.techDecisions, desk.deploys, desk.txns, desk.trades, desk.paths,
+    desk.exercises, desk.notes, desk.ideas, desk.campaigns, desk.memos,
+  ].every((items) => items.length === 0);
+}
+
+
+function emptyDeskForMember(): DeskData {
+  const starter = seed();
+  return {
+    ...starter,
+    settings: {
+      ...starter.settings,
+      called: "Member",
+      legalName: "",
+      professional: "",
+      artist: "",
+      label: "",
+      website: "",
+      genres: [],
+      daw: "",
+      shop: "",
+      shopLocation: "",
+      services: [],
+      focus: "",
+      aiUsed: 0,
+    },
+    tasks: [], decisions: [], releases: [], sessions: [], royalties: [],
+    customers: [], orders: [], inventory: [], quotes: [], projects: mergeCatalogue([]),
+    bugs: [], techDecisions: [], deploys: [], txns: [], trades: [], paths: [],
+    exercises: [], notes: [], ideas: [], campaigns: [], memos: [], otpVault: null,
+  };
+}
+
+function readOwnerDesk(userId: string): DeskData | null {
+  try {
+    const raw = localStorage.getItem(`${LOCAL_DESK_PREFIX}${userId}`);
+    if (!raw) return null;
+    const parsed = parseDeskFile(JSON.stringify({ camos: 1, desk: JSON.parse(raw) }));
+    return parsed.ok ? parsed.desk : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Keep each account's browser-local desk isolated before any sync can run. */
+function prepareLocalDeskForOwner(userId: string): boolean {
+  try {
+    const previousOwnerId = localStorage.getItem(LOCAL_OWNER_KEY);
+    if (previousOwnerId === userId) return true;
+
+    const currentDesk = deskSnapshot(useDesk.getState());
+    const cachedDesk = readOwnerDesk(userId);
+    const selection = resolveOwnerDesk(previousOwnerId, userId, currentDesk, cachedDesk, emptyDeskForMember());
+
+    if (selection.previous) {
+      localStorage.setItem(`${LOCAL_DESK_PREFIX}${selection.previous.ownerId}`, JSON.stringify(selection.previous.desk));
+    }
+    // Persist the new owner binding before changing the visible desk. If storage
+    // is unavailable, fail closed and do not expose the previous account's data.
+    localStorage.setItem(LOCAL_OWNER_KEY, userId);
+    if (selection.changed) {
+      clearTimeout(timer);
+      timer = undefined;
+      lockVault();
+      applying = true;
+      useDesk.getState().replaceDesk(selection.desk);
+      applying = false;
+      lastSent = "";
+      lastSyncedOwnerId = null;
+      if (!previousOwnerId) {
+        const legacyStamp = localStorage.getItem(STAMP);
+        if (legacyStamp && !localStorage.getItem(stampKey(userId))) {
+          localStorage.setItem(stampKey(userId), legacyStamp);
+        }
+        const legacyForeignVault = localStorage.getItem(FOREIGN_VAULT_KEY);
+        if (legacyForeignVault && !localStorage.getItem(foreignVaultKey(userId))) {
+          localStorage.setItem(foreignVaultKey(userId), legacyForeignVault);
+        }
+        localStorage.removeItem(FOREIGN_VAULT_KEY);
+      }
+      localStorage.removeItem(STAMP);
+    }
+    return true;
+  } catch {
+    applying = false;
+    return false;
+  }
+}
+
+/** True only after the persisted desk has been isolated to the active account. */
+export function isDeskOwnerPrepared(): boolean {
+  if (typeof window === "undefined" || !useDesk.persist.hasHydrated()) return false;
+  const owner = currentOwner();
+  if (!owner) return false;
+  try {
+    return localStorage.getItem(LOCAL_OWNER_KEY) === owner.id;
+  } catch {
+    return false;
+  }
 }
 
 export function startDeskSync(): void {
   if (typeof window === "undefined") return;
+  if (!currentOwner()) return;
 
   if (!onlineBound) {
     onlineBound = true;
@@ -95,11 +210,18 @@ export function startDeskSync(): void {
   }
 
   if (started) {
+    emit({ state: "checking" });
     void reconcile();
     return;
   }
   started = true;
   const boot = () => {
+    const owner = currentOwner();
+    if (!owner || !prepareLocalDeskForOwner(owner.id)) {
+      emit({ state: "offline", at: null, error: "Could not isolate this account’s local desk. Browser storage is unavailable or full." });
+      return;
+    }
+    emit({ state: "checking" });
     void reconcile();
   };
   if (useDesk.persist.hasHydrated()) boot();
@@ -124,11 +246,27 @@ export async function syncNow(): Promise<void> {
   await reconcile();
 }
 
+async function waitForDeskHydration(): Promise<void> {
+  if (useDesk.persist.hasHydrated()) return;
+  await new Promise<void>((resolve) => {
+    let unsubscribe: () => void = () => {};
+    unsubscribe = useDesk.persist.onFinishHydration(() => {
+      unsubscribe();
+      resolve();
+    });
+  });
+}
+
 async function reconcile() {
+  await waitForDeskHydration();
   const token = await accessToken();
   const owner = currentOwner();
   if (!token || !owner) {
     emit({ state: "locked" });
+    return;
+  }
+  if (!prepareLocalDeskForOwner(owner.id)) {
+    emit({ state: "offline", at: null, error: "Could not isolate this account’s local desk." });
     return;
   }
   const claim = await claimOwner(token);
@@ -141,8 +279,14 @@ async function reconcile() {
     emit(remote.missing ? { state: "needs-setup" } : { state: "offline", at: stamp(owner.id), error: remote.error });
     return;
   }
+  if (currentOwner()?.id !== owner.id) return;
   if (!remote.desk || !remote.updatedAt) {
-    // Cloud empty — push this device so other devices can pull later.
+    // Do not silently upload a browser-wide legacy desk into a new account.
+    if (!stamp(owner.id) && !localLooksFresh()) {
+      emit({ state: "choose" });
+      return;
+    }
+    lastSyncedOwnerId = owner.id;
     await pushCurrent();
     return;
   }
@@ -164,6 +308,7 @@ async function reconcile() {
   }
   // Even when local is newer (or equal), still merge vault entries so codes added on
   // another device while offline are not lost when we next push.
+  lastSyncedOwnerId = owner.id;
   const localVault = useDesk.getState().otpVault;
   const merged = mergeOtpVault(localVault, remote.desk.otpVault);
   if (merged.addedFromRemote > 0 || merged.foreignVault) {
@@ -171,7 +316,7 @@ async function reconcile() {
     if (merged.vault !== localVault) {
       useDesk.getState().setOtpVault(merged.vault);
     }
-    if (merged.foreignVault) storeForeignVault(merged.foreignVault);
+    if (merged.foreignVault) storeForeignVault(merged.foreignVault, owner.id);
     applying = false;
     // Push the merged vault up so both sides converge.
     await pushCurrent();
@@ -181,14 +326,16 @@ async function reconcile() {
 }
 
 function applyRemote(userId: string, desk: DeskData, at: string) {
+  if (currentOwner()?.id !== userId || !prepareLocalDeskForOwner(userId)) return;
   const localVault = useDesk.getState().otpVault;
   const merged = mergeOtpVault(localVault, desk.otpVault);
-  if (merged.foreignVault) storeForeignVault(merged.foreignVault);
+  if (merged.foreignVault) storeForeignVault(merged.foreignVault, userId);
 
   applying = true;
   useDesk.getState().replaceDesk({ ...desk, projects: mergeCatalogue(desk.projects ?? []), otpVault: merged.vault });
   setStamp(userId, at);
   lastSent = JSON.stringify(deskSnapshot(useDesk.getState()));
+  lastSyncedOwnerId = userId;
   applying = false;
   emit({ state: "saved", at });
 
@@ -198,34 +345,51 @@ function applyRemote(userId: string, desk: DeskData, at: string) {
   }
 }
 
-async function pushCurrent() {
+async function pushCurrent(force = false) {
+  await waitForDeskHydration();
   const token = await accessToken();
   const owner = currentOwner();
   if (!token || !owner) {
     emit({ state: "locked" });
     return;
   }
+  if (!prepareLocalDeskForOwner(owner.id)) {
+    emit({ state: "offline", at: null, error: "Could not isolate this account’s local desk." });
+    return;
+  }
+  if (!canPushForOwner(lastSyncedOwnerId, owner.id, force)) {
+    await reconcile();
+    return;
+  }
+  if (force) lastSyncedOwnerId = owner.id;
   const result = await saveRemoteDesk(token, owner.id, useDesk.getState());
+  if (currentOwner()?.id !== owner.id) return;
   if (!result.ok) {
     emit(result.missing ? { state: "needs-setup" } : { state: "offline", at: stamp(owner.id), error: result.error });
     return;
   }
   setStamp(owner.id, result.updatedAt);
+  lastSyncedOwnerId = owner.id;
   lastSent = JSON.stringify(deskSnapshot(useDesk.getState()));
   emit({ state: "saved", at: result.updatedAt });
 }
 
 export async function uploadThisBrowser(): Promise<void> {
   emit({ state: "saving" });
-  await pushCurrent();
+  await pushCurrent(true);
 }
 
 export async function downloadCloud(): Promise<void> {
   emit({ state: "checking" });
+  await waitForDeskHydration();
   const token = await accessToken();
   const owner = currentOwner();
   if (!token || !owner) {
     emit({ state: "locked" });
+    return;
+  }
+  if (!prepareLocalDeskForOwner(owner.id)) {
+    emit({ state: "offline", at: null, error: "Could not isolate this account’s local desk." });
     return;
   }
   const remote = await fetchRemoteDesk(token, owner.id);

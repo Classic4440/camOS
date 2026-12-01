@@ -1,0 +1,53 @@
+name: camOS CI
+
+on:
+  push:
+    branches: [main, audit/ci-and-access-docs]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: camos-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck / Test / Lint / Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Dependency audit details
+        run: |
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+          node -e 'const a=require(process.env.RUNNER_TEMP+"/npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities||{})) { console.log(name+" | "+v.severity+" | direct="+v.isDirect+" | range="+v.range+" | fix="+JSON.stringify(v.fixAvailable)); for (const item of v.via||[]) if (typeof item==="object") console.log("  "+item.title+" | "+item.url); }'
+
+      - name: Dependency audit gate
+        run: npm run audit:deps
+
+      - name: Build with the repository's configured Nitro preset
+        run: npm run build
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: Unit and invariant tests
+        run: npm test
+
+      - name: ESLint
+        run: npm run lint

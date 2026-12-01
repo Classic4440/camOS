@@ -1,5 +1,5 @@
 import type { OtpEntry, OtpVault, OtpVaultV1, OtpVaultV2 } from "./types";
-import { generateRecoveryPhrase, normalizePhrase } from "./recovery-phrase";
+import { generateRecoveryPhrase, normalizePhrase } from "./recovery-phrase.ts";
 
 const CHECK = "camos-otp-ok";
 const ITERATIONS = 120_000;

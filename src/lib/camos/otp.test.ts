@@ -16,7 +16,7 @@ test("an otpauth URI keeps the issuer and secret", () => {
 });
 
 test("a vault round-trips a secret and rejects the wrong passphrase", async () => {
-  const vault = await createVault("correct horse");
+  const { vault } = await createVault("correct horse");
   const key = vaultKey();
   assert.ok(key);
   const sealed = await seal(key!, "JBSWY3DPEHPK3PXP");

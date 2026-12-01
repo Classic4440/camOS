@@ -161,6 +161,17 @@ const grokOAuthPlugin = authConfigured
         authorizationUrl: grokAuthorizationUrl,
         tokenUrl: grokTokenUrl,
         userInfoUrl: grokUserInfoUrl,
+        // The broker may expose the stable identity as OIDC `sub` or OAuth `id`.
+        // Better Auth 1.7 no longer falls back between them automatically.
+        accountSubject: ({ profile }) => {
+          const identity = profile as unknown as Record<string, unknown>;
+          const subject = identity.id ?? identity.sub;
+          if (typeof subject !== "string" && typeof subject !== "number") {
+            throw new Error("Grok broker userinfo is missing a stable id/sub");
+          }
+          return subject;
+        },
+        pkce: true,
         scopes: ["openid", "profile", "email"],
         // `prompt: "login"` forces the broker to re-authenticate against the
         // upstream on every sign-in instead of silently reusing an existing
