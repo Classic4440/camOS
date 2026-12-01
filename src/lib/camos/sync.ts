@@ -51,8 +51,7 @@ function stamp(userId?: string | null): string | null {
 
 function setStamp(userId: string, value: string) {
   localStorage.setItem(stampKey(userId), value);
-  // Keep legacy key for older builds during transition.
-  localStorage.removeItem(STAMP);
+  // Do not retain a browser-global timestamp that could be mistaken for another account.
 }
 
 function foreignVaultKey(userId: string): string {
@@ -178,11 +177,7 @@ function prepareLocalDeskForOwner(userId: string): boolean {
 
 export function startDeskSync(): void {
   if (typeof window === "undefined") return;
-  const owner = currentOwner();
-  if (!owner || !prepareLocalDeskForOwner(owner.id)) {
-    emit({ state: "offline", at: null, error: "Could not isolate this account’s local desk. Browser storage is unavailable or full." });
-    return;
-  }
+  if (!currentOwner()) return;
 
   if (!onlineBound) {
     onlineBound = true;
@@ -201,6 +196,11 @@ export function startDeskSync(): void {
   }
   started = true;
   const boot = () => {
+    const owner = currentOwner();
+    if (!owner || !prepareLocalDeskForOwner(owner.id)) {
+      emit({ state: "offline", at: null, error: "Could not isolate this account’s local desk. Browser storage is unavailable or full." });
+      return;
+    }
     void reconcile();
   };
   if (useDesk.persist.hasHydrated()) boot();
@@ -225,7 +225,19 @@ export async function syncNow(): Promise<void> {
   await reconcile();
 }
 
+async function waitForDeskHydration(): Promise<void> {
+  if (useDesk.persist.hasHydrated()) return;
+  await new Promise<void>((resolve) => {
+    let unsubscribe = () => undefined;
+    unsubscribe = useDesk.persist.onFinishHydration(() => {
+      unsubscribe();
+      resolve();
+    });
+  });
+}
+
 async function reconcile() {
+  await waitForDeskHydration();
   const token = await accessToken();
   const owner = currentOwner();
   if (!token || !owner) {
@@ -310,6 +322,7 @@ function applyRemote(userId: string, desk: DeskData, at: string) {
 }
 
 async function pushCurrent() {
+  await waitForDeskHydration();
   const token = await accessToken();
   const owner = currentOwner();
   if (!token || !owner) {
@@ -337,6 +350,7 @@ export async function uploadThisBrowser(): Promise<void> {
 
 export async function downloadCloud(): Promise<void> {
   emit({ state: "checking" });
+  await waitForDeskHydration();
   const token = await accessToken();
   const owner = currentOwner();
   if (!token || !owner) {
