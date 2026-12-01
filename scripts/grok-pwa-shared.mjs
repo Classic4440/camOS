@@ -316,8 +316,9 @@ export function resolveOgTitle(
   if (siteExplicit && fromSite) return fromSite;
   const fromHost = appNameFromHost(host);
   if (fromHost && fromHost !== DEFAULT_APP_NAME) return fromHost;
-  if (fromSite) return fromSite;
   const fromArg = String(appName ?? "").trim();
+  if (fromArg && fromArg !== DEFAULT_APP_NAME) return fromArg;
+  if (fromSite) return fromSite;
   return fromArg || DEFAULT_APP_NAME;
 }
 
