@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { resolveOwnerDesk } from "./local-owner.ts";
+import { canPushForOwner, resolveOwnerDesk } from "./local-owner.ts";
 
 describe("account-local desk isolation", () => {
   it("keeps the current desk when the same account signs back in", () => {
@@ -40,5 +40,19 @@ describe("account-local desk isolation", () => {
     const cached = { private: "owner-a cached data" };
     const result = resolveOwnerDesk(null, "owner-a", legacy, cached, { private: "" });
     assert.equal(result.desk, cached);
+  });
+});
+
+describe("owner-bound sync writes", () => {
+  it("blocks a stale timer after the active account changes", () => {
+    assert.equal(canPushForOwner("owner-a", "member-b"), false);
+  });
+
+  it("allows normal writes only after that account has reconciled", () => {
+    assert.equal(canPushForOwner("member-b", "member-b"), true);
+  });
+
+  it("allows an explicit user-confirmed upload before reconciliation", () => {
+    assert.equal(canPushForOwner("owner-a", "member-b", true), true);
   });
 });
