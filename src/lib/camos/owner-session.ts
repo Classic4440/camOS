@@ -205,22 +205,6 @@ export async function signInOwner(email: string, password: string): Promise<{ ok
   return { ok: true };
 }
 
-export async function createOwner(email: string, password: string): Promise<{ ok: true; pending: boolean } | { ok: false; error: string }> {
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
-    method: "POST",
-    headers: authHeaders(),
-    body: JSON.stringify({ email, password }),
-  });
-  if (!response.ok) return { ok: false, error: await errorText(response) };
-  const body = (await response.json()) as unknown;
-  const next = tokensFrom(body);
-  if (next) {
-    writeStored(next);
-    return { ok: true, pending: false };
-  }
-  return { ok: true, pending: true };
-}
-
 export async function recoverOwner(email: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const response = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
     method: "POST",
