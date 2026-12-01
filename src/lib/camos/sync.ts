@@ -1,7 +1,7 @@
 import { mergeCatalogue } from "./catalogue";
 import { useSyncExternalStore } from "react";
 import { deskSnapshot, mergeOtpVault, parseDeskFile } from "./backup";
-import { resolveOwnerDesk } from "./local-owner";
+import { canPushForOwner, resolveOwnerDesk } from "./local-owner";
 import { lockVault } from "./otp-vault";
 import { seed } from "./seed";
 import { accessToken, currentOwner } from "./owner-session";
@@ -352,7 +352,7 @@ async function pushCurrent(force = false) {
     emit({ state: "offline", at: null, error: "Could not isolate this account’s local desk." });
     return;
   }
-  if (!force && lastSyncedOwnerId !== owner.id) {
+  if (!canPushForOwner(lastSyncedOwnerId, owner.id, force)) {
     await reconcile();
     return;
   }
