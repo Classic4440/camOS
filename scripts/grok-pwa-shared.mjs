@@ -308,13 +308,15 @@ export function resolveOgTitle(
   appName = DEFAULT_APP_NAME,
   host = "",
   documentTitle = "",
+  siteExplicit = false,
 ) {
-  const fromSite = String(site.title ?? "").trim();
-  if (fromSite) return fromSite;
   const fromDoc = String(documentTitle ?? "").trim();
   if (fromDoc) return fromDoc;
+  const fromSite = String(site.title ?? "").trim();
+  if (siteExplicit && fromSite) return fromSite;
   const fromHost = appNameFromHost(host);
   if (fromHost && fromHost !== DEFAULT_APP_NAME) return fromHost;
+  if (fromSite) return fromSite;
   const fromArg = String(appName ?? "").trim();
   return fromArg || DEFAULT_APP_NAME;
 }
@@ -345,8 +347,9 @@ export function grokOgHeadTags({
   site = {},
   documentTitle = "",
   cwd = process.cwd(),
+  siteExplicit = false,
 } = {}) {
-  const title = resolveOgTitle(site, appName, host, documentTitle);
+  const title = resolveOgTitle(site, appName, host, documentTitle, siteExplicit);
   const publicHost = resolvePublicHost(host);
   const tags = [
     `<meta name="twitter:card" content="summary_large_image">`,
@@ -423,7 +426,8 @@ export function normalizeHeadContext(ctx = {}) {
     ctx.site !== undefined ? ctx.site : snapshotOgIdentity(cwd).site,
     cwd,
   );
-  const appName = resolveOgTitle(site, ctx.appName ?? DEFAULT_APP_NAME, ctx.host ?? "");
+  const siteExplicit = ctx.siteExplicit ?? ctx.site !== undefined;
+  const appName = resolveOgTitle(site, ctx.appName ?? DEFAULT_APP_NAME, ctx.host ?? "", "", siteExplicit);
   return {
     appName,
     projectId: ctx.projectId ?? readGrokProjectId(),
@@ -432,6 +436,7 @@ export function normalizeHeadContext(ctx = {}) {
     host: ctx.host ?? "",
     cwd,
     site,
+    siteExplicit,
   };
 }
 
@@ -444,6 +449,7 @@ export function injectGrokPwaHead(html, ctx = {}) {
     ctx.appName ?? DEFAULT_APP_NAME,
     host,
     documentTitle,
+    ctx.siteExplicit ?? ctx.site !== undefined,
   );
   let next = stripShareMetaTags(html);
   if (!readGrokExtensionsEnabled()) next = stripGrokExtensionsScript(next);
@@ -458,7 +464,7 @@ export function injectGrokPwaHead(html, ctx = {}) {
 
   next = insertAfterHeadOpen(
     next,
-    grokOgHeadTags({ host, appName, site, documentTitle, cwd }).join(""),
+    grokOgHeadTags({ host, appName, site, documentTitle, cwd, siteExplicit: ctx.siteExplicit ?? ctx.site !== undefined }).join(""),
   );
 
   if (readGrokExtensionsEnabled() && !next.includes("/grok-app-builder/extensions.js")) {
@@ -512,6 +518,7 @@ export function createHeadInjector(ctx = {}) {
       host: normalized.host,
       cwd: normalized.cwd,
       site: normalized.site,
+      siteExplicit: normalized.siteExplicit,
     });
 
   return {
