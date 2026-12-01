@@ -19,7 +19,8 @@
     "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts src/lib/camos/catalogue.test.ts src/lib/camos/otp.test.ts src/lib/camos/local-owner.test.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "audit:deps": "npm audit --audit-level=high"
+    "audit:deps": "npm audit --audit-level=high",
+    "test:otp": "node --experimental-strip-types --test --test-reporter=spec src/lib/camos/otp.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",
