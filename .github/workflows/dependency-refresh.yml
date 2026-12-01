@@ -5,6 +5,8 @@ on:
     branches: [audit/ci-and-access-docs]
     paths:
       - package.json
+      - src/lib/app-data/client.server.ts
+      - src/components/camos/views/music.tsx
 
 permissions:
   contents: write
