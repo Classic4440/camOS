@@ -78,8 +78,10 @@ camOS is a **private, invitation-only multi-user desk**. Each authenticated acco
 |-------|-----------|
 | **Front door** | Every visit is gated by the **Owner Lock**, which signs in directly with Supabase Auth (email + password) against the CamOS-specific project. Unauthenticated users never reach the desk. |
 | **Sign-up** | Public self-service registration is intended to remain **disabled in Supabase Auth settings**. The admin invites members through the server-side `invite-user` Edge Function; the function verifies the caller's user token and `profiles.role = 'admin'` before using the service-role key. Migration `0004` removes the old single-user signup trigger to allow invited members. |
-| **Inside** | Each member receives a private desk row. The admin role can manage invitations; regular members cannot change their own role. The column-level profile update restriction is in migration `0005_fix_profiles_policies.sql`. |
+| **Inside** | Each member receives a private desk row. The browser-local desk cache and pending foreign OTP vault are now scoped by account; switching accounts saves the previous local desk and loads only the target account's cache. The admin role can manage invitations; regular members cannot change their own role. The column-level profile update restriction is in migration `0005_fix_profiles_policies.sql`. |
 | **`/codes`** | Internal **authenticator backup** tool (TOTP secrets for GitHub, Discord, etc.). Not the login MFA step. Only reachable after sign-in. |
+
+Before inviting members, confirm migrations `0002_owner_lock.sql`, `0004_multi_user_desks.sql` and `0005_fix_profiles_policies.sql` are applied and that Supabase Auth self-service sign-up is disabled. The connected Supabase tools currently cannot access the CamOS-specific project, so its live migration ledger and Auth settings still need independent verification.
 
 The Owner Lock login screen does not currently enforce an MFA challenge. `/codes` is a separate AES-GCM-encrypted TOTP backup vault protected by its own passphrase and recovery phrase; it is not login MFA. The Owner Lock session is a Supabase Auth access/refresh token pair stored in browser localStorage. The app-local Better Auth/Grok integration remains a separate server/connector identity path.
 
