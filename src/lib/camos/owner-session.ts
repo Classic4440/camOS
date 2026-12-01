@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, recordSecurityEvent } from "./remote";
+import { lockVault } from "./otp-vault";
 
 const STORAGE = "camos-owner-session";
 
@@ -45,6 +46,7 @@ function readStored(): Tokens | null {
 }
 
 function writeStored(next: Tokens | null) {
+  if (!next || (tokens && next && tokens.user.id !== next.user.id)) lockVault();
   tokens = next;
   if (!next) localStorage.removeItem(STORAGE);
   else localStorage.setItem(STORAGE, JSON.stringify(next));
