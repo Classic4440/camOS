@@ -334,6 +334,7 @@ async function pushCurrent() {
     return;
   }
   const result = await saveRemoteDesk(token, owner.id, useDesk.getState());
+  if (currentOwner()?.id !== owner.id) return;
   if (!result.ok) {
     emit(result.missing ? { state: "needs-setup" } : { state: "offline", at: stamp(owner.id), error: result.error });
     return;
