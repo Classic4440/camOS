@@ -167,6 +167,11 @@ function prepareLocalDeskForOwner(userId: string): boolean {
         if (legacyStamp && !localStorage.getItem(stampKey(userId))) {
           localStorage.setItem(stampKey(userId), legacyStamp);
         }
+        const legacyForeignVault = localStorage.getItem(FOREIGN_VAULT_KEY);
+        if (legacyForeignVault && !localStorage.getItem(foreignVaultKey(userId))) {
+          localStorage.setItem(foreignVaultKey(userId), legacyForeignVault);
+        }
+        localStorage.removeItem(FOREIGN_VAULT_KEY);
       }
       localStorage.removeItem(STAMP);
     }
