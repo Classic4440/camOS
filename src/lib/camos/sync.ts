@@ -175,6 +175,18 @@ function prepareLocalDeskForOwner(userId: string): boolean {
   }
 }
 
+/** True only after the persisted desk has been isolated to the active account. */
+export function isDeskOwnerPrepared(): boolean {
+  if (typeof window === "undefined" || !useDesk.persist.hasHydrated()) return false;
+  const owner = currentOwner();
+  if (!owner) return false;
+  try {
+    return localStorage.getItem(LOCAL_OWNER_KEY) === owner.id;
+  } catch {
+    return false;
+  }
+}
+
 export function startDeskSync(): void {
   if (typeof window === "undefined") return;
   if (!currentOwner()) return;
@@ -191,6 +203,7 @@ export function startDeskSync(): void {
   }
 
   if (started) {
+    emit({ state: "checking" });
     void reconcile();
     return;
   }
@@ -201,6 +214,7 @@ export function startDeskSync(): void {
       emit({ state: "offline", at: null, error: "Could not isolate this account’s local desk. Browser storage is unavailable or full." });
       return;
     }
+    emit({ state: "checking" });
     void reconcile();
   };
   if (useDesk.persist.hasHydrated()) boot();
