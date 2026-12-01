@@ -21,3 +21,12 @@ export function resolveOwnerDesk<T>(
     changed: true,
   };
 }
+
+/** A delayed write from another account must never be reused after an account switch. */
+export function canPushForOwner(
+  lastSyncedOwnerId: string | null,
+  nextOwnerId: string,
+  force = false,
+): boolean {
+  return force || lastSyncedOwnerId === nextOwnerId;
+}
