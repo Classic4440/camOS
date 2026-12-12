@@ -86,7 +86,7 @@ The `Cam` account is the confirmed home for the live camOS and NoteLab Workers. 
 | `notelab` | `Classic4440/NoteLab:main` | Enabled | `npm run build` | `npx wrangler deploy` | Off | Off | `CamStudio Workers Builds - 2026-12-09 23:09` |
 | `camos` | `Classic4440/camOS:main` | Enabled | `npm run release:check && npm audit --omit=dev --audit-level=high && npm run typecheck && npm run lint && npm test && npm run build` | `npx wrangler deploy` | On | Off | `camos build token` |
 
-Both triggers include `main`; the production path filter excludes `docs/**`, `*.md`, `**/*.md` and `**/*.mdx` documentation-only changes. This is why incomplete work must stay on a working branch: a push to the mirror's `main` with code/config changes triggers a Cloudflare build automatically. The camOS production command now runs typecheck, lint and tests before the production build/deploy; NoteLab is already gated by its source GitHub CI before mirror sync. NoteLab's latest successful Workers Build in the audit was build `0af155d3-4745-4407-9e97-8ad62eb8d050` for commit `7a82b1b586650d07b99cf59eab07d056726c7805` on 2026-12-12. camOS's latest successful build was `079b7203-2d2d-41a2-b878-cd2925168d44` for commit `93712892d51064823cabd7b9bb52f510639ae137` on 2026-12-04.
+Both triggers include `main`; the production path filter excludes `docs/**`, `*.md`, `**/*.md` and `**/*.mdx` documentation-only changes. This is why incomplete work must stay on a working branch: a push to the mirror's `main` with code/config changes triggers a Cloudflare build automatically. The camOS production command validates release metadata, audits production dependencies, runs typecheck, lint and tests before the production build/deploy; NoteLab is already gated by its source GitHub CI before mirror sync. NoteLab's latest successful Workers Build in the audit was build `0af155d3-4745-4407-9e97-8ad62eb8d050` for commit `7a82b1b586650d07b99cf59eab07d056726c7805` on 2026-12-12. camOS's latest successful build was `079b7203-2d2d-41a2-b878-cd2925168d44` for commit `93712892d51064823cabd7b9bb52f510639ae137` on 2026-12-04.
 
 The two connected Cloudflare accounts both reported `has_reached_build_minutes_limit=false` on 2026-12-12; build-minute availability refreshes at the end of the month. No exact remaining-minute count was returned. Keep Cloudflare build consumption intentional as well as GitHub Actions consumption.
 
@@ -103,7 +103,7 @@ Actions usage is primarily based on runner execution time and runner type—not 
 - NoteLab's release metadata check is inside its single GitHub CI gate. camOS runs its release metadata check inside Cloudflare Workers Builds to avoid a duplicate GitHub Actions runner.
 - Diagnostics are for a specific failure, not a second routine pipeline.
 - Do not rerun successful jobs or start parallel diagnostic/full CI runs without a reason.
-- Fix all known failures in one coherent follow-up collection, then dispatch once.
+- Fix all known failures in one coherent follow-up collection. Do not merge incomplete work to `main`; allow one Cloudflare production build after the collection is complete.
 
 ## 8. Auditor evidence checklist
 
