@@ -46,9 +46,9 @@ A source CI pass is not a deployment. A mirror push is not a deployment. Cloudfl
 
 ## 4. camOS release gate and current limitation
 
-The camOS repository now has a branch-only preflight workflow at `.github/workflows/ci.yml`. It runs only when a complete `ops/**` or `work/**` branch receives a final `[ci-ready]` commit. It checks TypeScript, ESLint, unit/catalogue migration tests, a development-mode bundle and the auth invariant. Ordinary branch pushes and docs-only pushes do not run the job. This preflight does not deploy.
+camOS does not run full application tests in GitHub Actions; this avoids consuming the constrained GitHub Actions budget for a second copy of the Cloudflare build. Working-branch pushes and pull-request updates do not trigger GitHub CI or Cloudflare production builds. After the complete collection is reviewed, squash-merge to `main` with `[release-ready]` in the final commit title.
 
-After the preflight passes, squash-merge the complete collection to `main` with `[release-ready]` in the final commit title. The `.github/workflows/release-spec.yml` workflow then checks SemVer, lockfile root versions and the dated changelog. It is a metadata gate, not a full application test suite. The connected Cloudflare Workers Build performs the production `npm run build` and `npx wrangler deploy` on the `main` push. A successful GitHub metadata check is not proof of deployment; inspect the Cloudflare build and live Worker.
+The `.github/workflows/release-spec.yml` workflow then checks SemVer, lockfile root versions and the dated changelog. It is a lightweight metadata gate. The connected Cloudflare Workers Build is the application validation and deployment gate: it runs `npm run typecheck && npm run lint && npm test && npm run build`, then `npx wrangler deploy`. If any check fails, the production deploy command is not reached. Docs-only changes are excluded from the Cloudflare production trigger. Inspect the Cloudflare build result and live Worker before calling the release complete.
 
 The current camOS release metadata begins at `0.1.0-beta.1`. Keep `package.json`, both lockfile root version fields and `docs/CHANGELOG.md` aligned for future runtime changes. Build identity and live deployment identity remain separate evidence.
 
@@ -83,9 +83,9 @@ The `Cam` account is the confirmed home for the live camOS and NoteLab Workers. 
 | Worker | GitHub repository / branch | Auto-build | Build command | Deploy command | Cache | Build token label |
 |---|---|---:|---|---|---:|---|
 | `notelab` | `Classic4440/NoteLab:main` | Enabled | `npm run build` | `npx wrangler deploy` | Off | `CamStudio Workers Builds - 2026-12-09 23:09` |
-| `camos` | `Classic4440/camOS:main` | Enabled | `npm run build` | `npx wrangler deploy` | On | `camos build token` |
+| `camos` | `Classic4440/camOS:main` | Enabled | `npm run typecheck && npm run lint && npm test && npm run build` | `npx wrangler deploy` | On | `camos build token` |
 
-Both triggers include `main` and all paths (`*`). This is why incomplete work must stay on a working branch: a push to the mirror's `main` triggers a Cloudflare build automatically. NoteLab's latest successful Workers Build in the audit was build `0af155d3-4745-4407-9e97-8ad62eb8d050` for commit `7a82b1b586650d07b99cf59eab07d056726c7805` on 2026-12-12. camOS's latest successful build was `079b7203-2d2d-41a2-b878-cd2925168d44` for commit `93712892d51064823cabd7b9bb52f510639ae137` on 2026-12-04.
+Both triggers include `main`; the production path filter excludes documentation-only changes. This is why incomplete work must stay on a working branch: a push to the mirror's `main` with code/config changes triggers a Cloudflare build automatically. The camOS production command now runs typecheck, lint and tests before the production build/deploy; NoteLab is already gated by its source GitHub CI before mirror sync. NoteLab's latest successful Workers Build in the audit was build `0af155d3-4745-4407-9e97-8ad62eb8d050` for commit `7a82b1b586650d07b99cf59eab07d056726c7805` on 2026-12-12. camOS's latest successful build was `079b7203-2d2d-41a2-b878-cd2925168d44` for commit `93712892d51064823cabd7b9bb52f510639ae137` on 2026-12-04.
 
 The two connected Cloudflare accounts both reported `has_reached_build_minutes_limit=false` on 2026-12-12; build-minute availability refreshes at the end of the month. No exact remaining-minute count was returned. Keep Cloudflare build consumption intentional as well as GitHub Actions consumption.
 

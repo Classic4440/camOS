@@ -213,7 +213,7 @@ Dev server listens on `0.0.0.0:8080`.
 
 ## Contributing
 
-Use a working branch for incremental commits. Do not expect pushes or PR updates to run full CI. Once the complete collection is ready, push one `[ci-ready]` marker commit to its `ops/**` or `work/**` branch and wait for branch validation. After it passes, squash-merge to `main` with `[release-ready]` in the commit title; this triggers the metadata gate and the configured Cloudflare Workers Build. See [docs/ENGINEERING_DELIVERY_POLICY.md](docs/ENGINEERING_DELIVERY_POLICY.md).
+Use a working branch for incremental commits. Do not expect pushes or PR updates to run full CI. Once the complete collection is ready, squash-merge it to `main` with `[release-ready]` in the commit title. Working-branch pushes do not trigger CI or Cloudflare builds. The marker triggers the lightweight release-metadata gate and the main-only Cloudflare Workers Build, which runs typecheck, lint, tests and the production build before deployment. See [docs/ENGINEERING_DELIVERY_POLICY.md](docs/ENGINEERING_DELIVERY_POLICY.md).
 
 When you change how the repos relate to each other, update:
 1. This README (developer map)
