@@ -24,3 +24,11 @@ This file is the Grok Build / App Builder sandbox contract used when working on 
 - Working-branch pushes and pull-request updates do not run full CI. After the complete collection is reviewed and squash-merged to `main`, dispatch the repository's manual gate once with `confirm_complete=YES`.
 - Never claim a release is live from a green test, merge, Git push or mirror sync alone. Verify the exact Cloudflare Worker deployment and record version, commit and build/deployment ID.
 - Keep source repository, deployment mirror, Cloudflare account and Worker names explicit. Never expose secret values.
+
+
+## CamOS branch validation and deployment
+
+- For a complete code change, finish all incremental commits on one `ops/**` or `work/**` branch, then make one final `[ci-ready]` marker commit. This starts the single branch preflight workflow; ordinary branch pushes do not run it.
+- Wait for typecheck, lint, unit/catalogue migration tests, development bundle and auth invariant to pass before promoting.
+- Squash-merge the verified collection to `main` with `[release-ready]` in the commit title. Cloudflare Workers Builds is connected to `Classic4440/camOS:main` and will automatically run the production build/deploy. Never push incomplete files to main.
+- Cloudflare's main-branch build is a deployment action, not a substitute for branch preflight. Record both the GitHub CI result and the Cloudflare build ID/result.

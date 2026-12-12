@@ -46,9 +46,9 @@ A source CI pass is not a deployment. A mirror push is not a deployment. Cloudfl
 
 ## 4. camOS release gate and current limitation
 
-The camOS repository has a marker-gated `.github/workflows/release-spec.yml` metadata gate. Working-branch pushes, PR updates, docs-only pushes and unmarked main pushes do not run the job. After the complete collection is squash-merged, the final main commit must carry `[release-ready]`; alternatively, dispatch the workflow manually on `main` with `confirm_complete=YES`. It validates SemVer, lockfile version consistency and the dated changelog. It is not a full application CI suite.
+The camOS repository now has a branch-only preflight workflow at `.github/workflows/ci.yml`. It runs only when a complete `ops/**` or `work/**` branch receives a final `[ci-ready]` commit. It checks TypeScript, ESLint, unit/catalogue migration tests, a development-mode bundle and the auth invariant. Ordinary branch pushes and docs-only pushes do not run the job. This preflight does not deploy.
 
-**Audit limitation:** as of 2026-12-12, camOS does not have a full GitHub Actions workflow that runs typecheck, lint, tests and production build. The release-spec workflow is a metadata check only. Never describe it as a full CI pass or as proof that the site built or deployed. Those checks must be explicitly run and recorded before a future camOS production release; a dedicated manual full-CI workflow can be introduced as a separate engineering change.
+After the preflight passes, squash-merge the complete collection to `main` with `[release-ready]` in the final commit title. The `.github/workflows/release-spec.yml` workflow then checks SemVer, lockfile root versions and the dated changelog. It is a metadata gate, not a full application test suite. The connected Cloudflare Workers Build performs the production `npm run build` and `npx wrangler deploy` on the `main` push. A successful GitHub metadata check is not proof of deployment; inspect the Cloudflare build and live Worker.
 
 The current camOS release metadata begins at `0.1.0-beta.1`. Keep `package.json`, both lockfile root version fields and `docs/CHANGELOG.md` aligned for future runtime changes. Build identity and live deployment identity remain separate evidence.
 
@@ -77,6 +77,17 @@ The connected Cloudflare accounts are distinct:
 | `Dababyclassis5@gmail.com's Account` | Separate account; do not assume the CAM production Workers belong here |
 
 The `Cam` account is the confirmed home for the live camOS and NoteLab Workers. Always select the account and Worker together when inspecting or deploying. Do not use a Worker name alone to infer the account.
+
+### Verified Workers Builds configuration (2026-12-12)
+
+| Worker | GitHub repository / branch | Auto-build | Build command | Deploy command | Cache | Build token label |
+|---|---|---:|---|---|---:|---|
+| `notelab` | `Classic4440/NoteLab:main` | Enabled | `npm run build` | `npx wrangler deploy` | Off | `CamStudio Workers Builds - 2026-12-09 23:09` |
+| `camos` | `Classic4440/camOS:main` | Enabled | `npm run build` | `npx wrangler deploy` | On | `camos build token` |
+
+Both triggers include `main` and all paths (`*`). This is why incomplete work must stay on a working branch: a push to the mirror's `main` triggers a Cloudflare build automatically. NoteLab's latest successful Workers Build in the audit was build `0af155d3-4745-4407-9e97-8ad62eb8d050` for commit `7a82b1b586650d07b99cf59eab07d056726c7805` on 2026-12-12. camOS's latest successful build was `079b7203-2d2d-41a2-b878-cd2925168d44` for commit `93712892d51064823cabd7b9bb52f510639ae137` on 2026-12-04.
+
+The two connected Cloudflare accounts both reported `has_reached_build_minutes_limit=false` on 2026-12-12; build-minute availability refreshes at the end of the month. No exact remaining-minute count was returned. Keep Cloudflare build consumption intentional as well as GitHub Actions consumption.
 
 Cloudflare API credentials, Workers Builds/Git integration, Worker secrets and GitHub's `CLASSIC4440_SYNC_TOKEN` are separate credential domains. Never copy secret values into source, docs, logs or chat. Only document secret names when required; never document their values.
 

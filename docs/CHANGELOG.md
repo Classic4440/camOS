@@ -4,5 +4,5 @@
 
 - Updated the Lab project catalogue to identify NoteLab's permanent source repository (`ClassicBrandCo/NoteLab`) and deployment mirror (`Classic4440/NoteLab`).
 - Added safe migration baselines so untouched saved NoteLab2/legacy analyzer catalogue entries refresh to the current NoteLab details while owner-edited entries remain unchanged.
-- Added the cross-project batched CI delivery and audit policy, clarified Cloudflare account ownership, and made the release metadata workflow manual-only.
-- Verification state: metadata gate not yet run; full CI and production deployment are NOT RUN.
+- Added a marker-gated branch preflight workflow, documented the main-only Cloudflare Workers Build, and clarified the release metadata gate and account ownership.
+- Verification state: metadata gate not yet run; branch preflight and production deployment are NOT RUN.
