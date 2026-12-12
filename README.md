@@ -213,7 +213,7 @@ Dev server listens on `0.0.0.0:8080`.
 
 ## Contributing
 
-Use a working branch for incremental commits. Do not expect pushes or PR updates to run full CI. Once the complete collection is ready, squash-merge it to `main` and use the single manual release gate described in [docs/ENGINEERING_DELIVERY_POLICY.md](docs/ENGINEERING_DELIVERY_POLICY.md).
+Use a working branch for incremental commits. Do not expect pushes or PR updates to run full CI. Once the complete collection is ready, squash-merge it to `main` with `[release-ready]` in the commit title (or manually dispatch the release metadata gate) as described in [docs/ENGINEERING_DELIVERY_POLICY.md](docs/ENGINEERING_DELIVERY_POLICY.md).
 
 When you change how the repos relate to each other, update:
 1. This README (developer map)

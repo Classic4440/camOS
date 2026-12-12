@@ -15,11 +15,11 @@ A release is a complete, reviewed collection of related files—not one file, on
 
 - Work on one task branch (for example, `work/notelab-ci-policy` or `work/camos-lab-catalogue`).
 - Developers and AI agents may commit and push incremental corrections to that branch while assembling the complete file collection.
-- Working-branch pushes and pull-request updates must not trigger the expensive release workflow.
+- Working-branch pushes and pull-request updates must not trigger the expensive release workflow. Unmarked main pushes and docs-only pushes must not run release jobs.
 - Do not create a new branch or CI run for every file. Do not push incomplete collections to a deployment mirror.
 - There is no arbitrary minimum number of pushes, commits or files. The readiness condition is semantic: every required implementation file, test, doc, version, changelog and lockfile update is present.
 - Review the complete diff, then squash-merge the finished collection to the canonical source `main`.
-- Manually dispatch the repository's release gate once on `main`, with `confirm_complete=YES`. Do not dispatch while another run is active or queued.
+- Put `[ci-ready]` (NoteLab) or `[release-ready]` (camOS) in the one final squash-merge commit title, or manually dispatch the repository's release gate once on `main` with `confirm_complete=YES`. Do not dispatch while another run is active or queued.
 
 The manual readiness confirmation—not a file count or each incremental push—is the one deliberate trigger.
 
@@ -46,7 +46,7 @@ A source CI pass is not a deployment. A mirror push is not a deployment. Cloudfl
 
 ## 4. camOS release gate and current limitation
 
-The camOS repository has a manual `.github/workflows/release-spec.yml` metadata gate. It is intentionally not triggered by ordinary pushes or PR updates. It validates SemVer, lockfile version consistency and the dated changelog after the full collection is on `main`.
+The camOS repository has a marker-gated `.github/workflows/release-spec.yml` metadata gate. Working-branch pushes, PR updates, docs-only pushes and unmarked main pushes do not run the job. After the complete collection is squash-merged, the final main commit must carry `[release-ready]`; alternatively, dispatch the workflow manually on `main` with `confirm_complete=YES`. It validates SemVer, lockfile version consistency and the dated changelog. It is not a full application CI suite.
 
 **Audit limitation:** as of 2026-12-12, camOS does not have a full GitHub Actions workflow that runs typecheck, lint, tests and production build. The release-spec workflow is a metadata check only. Never describe it as a full CI pass or as proof that the site built or deployed. Those checks must be explicitly run and recorded before a future camOS production release; a dedicated manual full-CI workflow can be introduced as a separate engineering change.
 
