@@ -20,7 +20,7 @@ Active (worked on in the last weeks):
 | Repo | Visibility | What it is | When to open it |
 |------|------------|------------|-----------------|
 | **[camOS](https://github.com/Classic4440/camOS)** (this) | Public | Private owner desk: life, work, releases, brand, vault, codes | Always start here for context and navigation |
-| **[NoteLab2](https://github.com/Classic4440/NoteLab2)** | Private | Creation + learning workspace: FL Studio recipes, composer engines, Uganda instrumental packs, Vocal Lab / Vocal Repair, piano roll, AI Studio. Offline PWA, five themes | Creation, generation, vocals, “Send to Lanes” |
+| **[NoteLab](https://github.com/Classic4440/NoteLab)** | Private | Creation + learning workspace: FL Studio recipes, composer engines, Uganda instrumental packs, Vocal Lab / Vocal Repair, piano roll, AI Studio. Offline PWA, five themes | Creation, generation, vocals, “Send to Lanes” |
 | **[lanes](https://github.com/Classic4440/lanes)** | Public | Deep audio analysis + multi-track studio (tempo, key, stems, MIDI, arrangement) | Analysis, stems, MIDI conversion, timeline |
 | **[camleinad](https://github.com/Classic4440/camleinad)** | Private | Public artist website: releases, player, videos, journal, admin (hero slides, Producer's Cut), lyric videos built by GitHub Actions | What fans see on the public site |
 | **[CamStudio](https://github.com/Classic4440/CamStudio)** | Private | CAM Studio: local-first browser studio (import, mic capture, multitrack editing, vocal effects, WAV render, CAMX backup) with optional shared creative-app Supabase integration | Browser studio work |
@@ -32,19 +32,19 @@ Reference only (do not build on these):
 | [Former-CamStudio3](https://github.com/Classic4440/Former-CamStudio3), [former-CAMStudio2](https://github.com/Classic4440/former-CAMStudio2), [former-CAMStudio](https://github.com/Classic4440/former-CAMStudio) | Earlier CAM Studio attempts, superseded by CamStudio |
 | [ClassicBrandCo](https://github.com/Classic4440/ClassicBrandCo) (latest), [ClassicBrandCo-web-app-original](https://github.com/Classic4440/ClassicBrandCo-web-app-original), [ClassicBrandCo-mobile-app-prototype](https://github.com/Classic4440/ClassicBrandCo-mobile-app-prototype), [ClassicBrand-Mobile](https://github.com/Classic4440/ClassicBrand-Mobile) | The Classic Brand shop app (auth, admin panels, promotions, themes, image upload), last pushed March 2026. Live jobs and quotes are managed in camOS `/brand` |
 | [SocketObit](https://github.com/Classic4440/SocketObit) | Electron + React anti-detect browser manager on Supabase |
-| [camleinad-public](https://github.com/Classic4440/camleinad-public), [NoteLab](https://github.com/Classic4440/NoteLab), [LANES-001](https://github.com/Classic4440/LANES-001) | Archived. Active work is in camleinad, NoteLab2 and lanes |
+| [camleinad-public](https://github.com/Classic4440/camleinad-public), [LANES-001](https://github.com/Classic4440/LANES-001) | Archived. Active work is in camleinad, NoteLab and lanes |
 
-> **Do not use** `camleinad-public`, the original `NoteLab` or `LANES-001`: they are archived.
+ > **Do not use** `camleinad-public` or `LANES-001`: those are archived. NoteLab is active; its source and deployment mirror are listed above.
 
 The same list lives inside the desk at **Lab** (`/lab`), kept in `src/lib/camos/catalogue.ts`. Saved desks pick up new entries automatically and never lose edits you made.
 
 Canonical detailed architecture & integration status:  
-→ [NoteLab2/docs/SYSTEM_MAP.md](https://github.com/Classic4440/NoteLab2/blob/main/docs/SYSTEM_MAP.md)
+→ [NoteLab/docs/SYSTEM_MAP.md](https://github.com/ClassicBrandCo/NoteLab/blob/main/docs/SYSTEM_MAP.md)
 
 ### How the pieces connect
 
 ```
-NoteLab2          →  create / learn / generate ideas, recipes, MIDI
+NoteLab          →  create / learn / generate ideas, recipes, MIDI
        ↓ “Send to Lanes”
 lanes             →  analyse, stem-separate, edit, arrange, bounce
        ↓ hand-off
@@ -53,19 +53,19 @@ camOS /music      →  manage the release, tasks, brand, decisions
 camleinad         →  public face (what the world sees)
 ```
 
-camOS sits in the middle of daily operations. Music created in NoteLab2 and refined in lanes is managed as releases inside camOS and then published to camleinad.
+camOS sits in the middle of daily operations. Music created in NoteLab and refined in lanes is managed as releases inside camOS and then published to camleinad.
 
 ### Quick navigation for common tasks
 
 | You need to… | Go to this repo |
 |--------------|-----------------|
-| Understand the overall system | **camOS** (this README) + NoteLab2 SYSTEM_MAP |
+| Understand the overall system | **camOS** (this README) + NoteLab SYSTEM_MAP |
 | Change the public artist site | **camleinad** |
 | Work on the browser studio (mic, multitrack, CAMX) | **CamStudio** |
-| Work on creation tools, recipes, piano roll, AI Studio | **NoteLab2** |
+| Work on creation tools, recipes, piano roll, AI Studio | **NoteLab** |
 | Work on analysis, stems, MIDI, timeline, AudioMass | **lanes** |
 | Change tasks, ledger, vault, brand shop, releases, codes | **camOS** |
-| Add or fix “Send to Lanes” | **NoteLab2** + **lanes** |
+| Add or fix “Send to Lanes” | **NoteLab** + **lanes** |
 | Publish a release to the public site | **camOS** `/music` → **camleinad** |
 
 ---
@@ -213,13 +213,17 @@ Dev server listens on `0.0.0.0:8080`.
 
 ## Contributing
 
-Push to `main` or open a PR. Run `npm run typecheck` and `npm run lint` before pushing.
+Use a working branch for incremental commits. Do not expect pushes or PR updates to run full CI. Once the complete collection is ready, squash-merge it to `main` and use the single manual release gate described in [docs/ENGINEERING_DELIVERY_POLICY.md](docs/ENGINEERING_DELIVERY_POLICY.md).
 
 When you change how the repos relate to each other, update:
 1. This README (developer map)
-2. [NoteLab2/docs/SYSTEM_MAP.md](https://github.com/Classic4440/NoteLab2/blob/main/docs/SYSTEM_MAP.md) (canonical architecture)
+2. [NoteLab/docs/SYSTEM_MAP.md](https://github.com/Classic4440/NoteLab/blob/main/docs/SYSTEM_MAP.md) (canonical architecture)
 
 ---
+
+## Engineering delivery and audit policy
+
+The `/lab` project catalogue is maintained in `src/lib/camos/catalogue.ts`; update it and this README together when a project's repository, role, deployment or status changes. The cross-project batching policy, exact-commit promotion model, Cloudflare account ownership and auditor evidence requirements are documented in [docs/ENGINEERING_DELIVERY_POLICY.md](docs/ENGINEERING_DELIVERY_POLICY.md). AI agents must read `docs/AGENTS.md` before editing.
 
 ## License & ownership
 
@@ -230,17 +234,17 @@ Private project of **Cam Leinad**, **CAM ALL MAY** and the Classic Brand team. A
 ## Changelog
 
 **2026-11-30**
-- Lab project list brought up to date: NoteLab2, LANES, camleinad, CAM Studio, camOS itself, Classic Brand apps and SocketObit now carry real summaries, stacks and repo notes (`src/lib/camos/catalogue.ts`)
+- Lab project list brought up to date: NoteLab, LANES, camleinad, CAM Studio, camOS itself, Classic Brand apps and SocketObit now carry real summaries, stacks and repo notes (`src/lib/camos/catalogue.ts`)
 - Existing saved desks receive the new entries on load and on cloud sync; entries you edited are kept as written
 - README repo map now lists CamStudio and the Classic Brand, earlier-CAM-Studio and archived repos
 
 **2026-11-24**
 - Rewrote README as the definitive developer entry point for the entire CAM ecosystem
 - Clear 4-repo table with exact links and “when to open this repo” guidance
-- Explicit data-flow diagram (NoteLab2 → lanes → camOS → camleinad)
+- Explicit data-flow diagram (NoteLab → lanes → camOS → camleinad)
 - Quick-task navigation table so any developer (or AI) told “look at camOS” immediately knows where to go
 - Marked `camleinad-public` as archived / wrong target
-- Pointed to canonical SYSTEM_MAP in NoteLab2
+- Pointed to canonical SYSTEM_MAP in NoteLab
 
 
 ## Identity boundary — central operating system
@@ -249,11 +253,16 @@ Production origin: `https://camos.uwon.workers.dev`.
 
 camOS is the central, private, single-owner operating system. It intentionally keeps its own Better Auth server, session cookies, owner gate and privileged desk workflows. It is **not** a member of the creative apps' shared Supabase Auth identity group.
 
-The creative-app Supabase identity is used for app sign-in by NoteLab2 and CAM Studio. LANES has a Supabase account control for cloud sync/media, but its main app gate still uses Better Auth/Grok; users may therefore encounter two separate LANES sessions until the single-session migration is complete. Do not add the CAM OS origin to that project's Auth redirect allow-list, reuse creative-app sessions here, or expose camOS session tokens / vault / authenticator data to creative apps.
+The creative-app Supabase identity is used for app sign-in by NoteLab and CAM Studio. LANES has a Supabase account control for cloud sync/media, but its main app gate still uses Better Auth/Grok; users may therefore encounter two separate LANES sessions until the single-session migration is complete. Do not add the CAM OS origin to that project's Auth redirect allow-list, reuse creative-app sessions here, or expose camOS session tokens / vault / authenticator data to creative apps.
 
 The owner desk may orchestrate links and hand-offs between applications, but integrations must use explicit, scoped APIs and least-privilege authorization. A shared domain, browser session, or Supabase project does not grant cross-application access.
 
 
 ## Creative-app integration status (2026-11-30)
 
-NoteLab2 and CAM Studio use the shared Supabase Auth project for app sign-in. LANES uses the same Supabase project for cloud account/media features, but its main app gate still uses Better Auth/Grok; single-session migration remains pending. LANES mirrors versioned DAW project manifests (arrangement, clips, MIDI metadata and asset descriptors) to private owner-scoped cloud snapshots with optimistic revision checks. LANES audio source blobs and waveform caches remain local by default; users can explicitly upload and download project media through the shared private `creative-shared-assets` bucket and owner-scoped `creative_shared_assets` library. Live cross-device verification is still pending. CAM OS remains outside the creative-app Auth project and must not receive their browser sessions or credentials.
+NoteLab and CAM Studio use the shared Supabase Auth project for app sign-in. LANES uses the same Supabase project for cloud account/media features, but its main app gate still uses Better Auth/Grok; single-session migration remains pending. LANES mirrors versioned DAW project manifests (arrangement, clips, MIDI metadata and asset descriptors) to private owner-scoped cloud snapshots with optimistic revision checks. LANES audio source blobs and waveform caches remain local by default; users can explicitly upload and download project media through the shared private `creative-shared-assets` bucket and owner-scoped `creative_shared_assets` library. Live cross-device verification is still pending. CAM OS remains outside the creative-app Auth project and must not receive their browser sessions or credentials.
+
+
+**2026-12-12**
+- Updated the active NoteLab repository identity to `ClassicBrandCo/NoteLab` source plus `Classic4440/NoteLab` deployment mirror; removed the obsolete archived-NoteLab listing.
+- Documented batched branch delivery and manual release validation in the engineering policy; updated the `/lab` catalogue to refresh untouched legacy NoteLab records.

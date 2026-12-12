@@ -1,11 +1,14 @@
 name: Release specification gate
 
 on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      confirm_complete:
+        description: "Run the CamOS release metadata check after the complete change set is on main."
+        required: true
+        type: choice
+        options: [NO, YES]
+        default: NO
 
 permissions:
   contents: read
@@ -39,7 +42,7 @@ jobs:
           import { execFileSync } from 'node:child_process';
           const fail = (m) => { console.error('::error::' + m); process.exit(1); };
           const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
-          const base = process.env.EVENT_NAME === 'pull_request' ? process.env.BASE_SHA : process.env.BEFORE_SHA;
+          const base = process.env.EVENT_NAME === 'pull_request' ? process.env.BASE_SHA : process.env.EVENT_NAME === 'workflow_dispatch' ? git('rev-parse', 'HEAD^1') : process.env.BEFORE_SHA;
           const head = process.env.HEAD_SHA;
           if (!base || /^0+$/.test(base)) {
             if (!existsSync('package.json')) fail('Root package.json is required.');

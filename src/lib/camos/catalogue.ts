@@ -8,8 +8,11 @@ import type { Project } from "./types";
  * entry still matches it has never been edited by the owner, so it is refreshed. Anything the
  * owner has changed is left alone.
  */
+interface LegacySnapshot { summary: string; stack: string; notes?: string; }
+
 interface CatalogueEntry extends Project {
-  legacy?: { summary: string; stack: string };
+  legacy?: LegacySnapshot;
+  legacyAliases?: LegacySnapshot[];
 }
 
 export const PROJECT_CATALOGUE: CatalogueEntry[] = [
@@ -34,13 +37,18 @@ export const PROJECT_CATALOGUE: CatalogueEntry[] = [
   },
   {
     id: "proj-notelab",
-    name: "NoteLab2",
-    summary: "Creation and learning workspace for FL Studio: full-song arrangements, phrase-based composer engines, Uganda instrumental packs, Vocal Lab and Vocal Repair, piano roll, AI Studio. Works offline as a PWA. Five themes (dark, light, paper, midnight, forest).",
+    name: "NoteLab",
+    summary: "Music production workspace for beat creation, MIDI composition, vocal recording and repair, learning and offline PWA workflows.",
     stack: "React 18, TypeScript, Vite, Tailwind, Tone.js, Supabase, Cloudflare Workers",
     status: "active",
     href: "https://notelab.uwon.workers.dev",
-    notes: "Repo: Classic4440/NoteLab2 (private). Architecture: docs/SYSTEM_MAP.md and docs/COMPOSER_ENGINE.md in that repo. Installs, tests and builds run in GitHub Actions.",
+    notes: "Source repo: ClassicBrandCo/NoteLab (private); deployment mirror: Classic4440/NoteLab (private). Production Worker: notelab in Cloudflare account Cam. Batched release gate: working-branch pushes do not trigger full CI; merge the complete collection to source main, manually dispatch CI once; successful exact-SHA CI triggers fast-forward mirror sync, followed by Cloudflare live verification. A Git push is not proof of deployment.",
     legacy: { summary: "Audio analyzer for BPM and moving production visuals.", stack: "Web audio" },
+    legacyAliases: [{
+      summary: "Creation and learning workspace for FL Studio: full-song arrangements, phrase-based composer engines, Uganda instrumental packs, Vocal Lab and Vocal Repair, piano roll, AI Studio. Works offline as a PWA. Five themes (dark, light, paper, midnight, forest).",
+      stack: "React 18, TypeScript, Vite, Tailwind, Tone.js, Supabase, Cloudflare Workers",
+      notes: "Repo: Classic4440/NoteLab2 (private). Architecture: docs/SYSTEM_MAP.md and docs/COMPOSER_ENGINE.md in that repo. Installs, tests and builds run in GitHub Actions."
+    }],
   },
   {
     id: "proj-lanes",
@@ -106,9 +114,10 @@ export function mergeCatalogue(saved: Project[]): Project[] {
       continue;
     }
     const current = out[index];
-    const untouched = legacy
-      ? current.summary === legacy.summary && current.stack === legacy.stack && current.notes === ""
-      : false;
+    const baselines = [...(legacy ? [legacy] : []), ...(entry.legacyAliases ?? [])];
+    const untouched = baselines.some((old) =>
+      current.summary === old.summary && current.stack === old.stack && current.notes === (old.notes ?? ""),
+    );
     if (untouched) out[index] = { ...fresh, status: current.status === "recorded" ? fresh.status : current.status };
   }
   return out;

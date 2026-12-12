@@ -43,4 +43,9 @@ Diagnostics must capture the identity from the running bundle. They must not inf
 
 Documentation-only changes that do not alter shipped code or build output may keep the application version unchanged. Dependency, configuration, asset, or build-pipeline changes that affect the shipped artifact require a version increment. Emergency hotfixes still follow the same identity and verification requirements; do not omit metadata to save time.
 
-This standard applies to NoteLab2, camOS, CamStudio, camleinad, and lanes. When shared tooling is introduced, it may automate these checks, but automation must fail closed when the version, lockfile, or build identity is missing.
+This standard applies to NoteLab, camOS, CamStudio, camleinad, and lanes. When shared tooling is introduced, it may automate these checks, but automation must fail closed when the version, lockfile, or build identity is missing.
+
+
+## Batched CI delivery
+
+Incremental corrections belong on a working branch. Pushes to that branch and pull-request updates are not release triggers. Once the complete change collection is reviewed and squash-merged to `main`, use the manual release workflow once with its explicit readiness confirmation. The release metadata workflow must compare the complete squash-merge diff against its first parent, so a batch of many small branch commits is validated as one release unit. See [ENGINEERING_DELIVERY_POLICY.md](ENGINEERING_DELIVERY_POLICY.md).
