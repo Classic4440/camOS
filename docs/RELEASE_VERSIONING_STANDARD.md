@@ -53,6 +53,6 @@ Incremental corrections belong on a working branch. Pushes to that branch and pu
 
 ## Cloudflare release gate
 
-CamOS does not run a duplicate full GitHub Actions pipeline. The Cloudflare Workers Build connected to `Classic4440/camOS:main` runs `npm run release:check`, typecheck, lint, tests and the production build before `npx wrangler deploy`. Documentation-only paths are excluded. Working branches are the staging area; only a complete reviewed collection is merged to `main`. The `[release-ready]` commit label is an audit convention, not a technical trigger.
+CamOS does not run a duplicate full GitHub Actions pipeline. The Cloudflare Workers Build connected to `Classic4440/camOS:main` runs `npm run release:check`, a high-severity production dependency audit, typecheck, lint, tests and the production build before `npx wrangler deploy`. Documentation-only paths are excluded. Working branches are the staging area; only a complete reviewed collection is merged to `main`. The `[release-ready]` commit label is an audit convention, not a technical trigger.
 
 **Build-identity gap:** this standard also requires version/build/commit identity to be embedded in the client bundle and visible in diagnostics/About. That display has not yet been verified in camOS. Do not mark the full release standard compliant until that item is implemented and tested.
