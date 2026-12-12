@@ -2,7 +2,7 @@ import type { Project } from "./types";
 
 /**
  * Current record of the CAM stack, kept in step with the repositories.
- * Last reviewed: 2026-11-30. Update this file (and the README repo map) when a repo changes role.
+ * Last reviewed: 2026-12-12. Update this file (and the README repo map) when a repo changes role.
  *
  * `legacy` holds the text an entry used to carry as its seeded default. A saved desk whose
  * entry still matches it has never been edited by the owner, so it is refreshed. Anything the
@@ -53,7 +53,7 @@ export const PROJECT_CATALOGUE: CatalogueEntry[] = [
   {
     id: "proj-lanes",
     name: "LANES",
-    summary: "Deep audio analysis and multi-track studio: tempo, key, stems, MIDI conversion, arrangement, timeline. Receives “Send to Lanes” from NoteLab2.",
+    summary: "Deep audio analysis and multi-track studio: tempo, key, stems, MIDI conversion, arrangement, timeline. Receives “Send to Lanes” from NoteLab.",
     stack: "React, Vite, TypeScript, Cloudflare Workers",
     status: "active",
     href: "https://lanes.uwon.workers.dev",
@@ -67,7 +67,7 @@ export const PROJECT_CATALOGUE: CatalogueEntry[] = [
     stack: "React, Vite, TypeScript, Web Audio, IndexedDB, Supabase",
     status: "active",
     href: "https://camstudio.uwon.workers.dev",
-    notes: "Repo: Classic4440/CamStudio (private). Local-first studio with optional shared Supabase cloud project. LANES, NoteLab2 and CAM Studio now use the same creative-app Supabase Auth project for account credentials; CAM OS remains separate. LANES metadata/MIDI snapshots and project audio upload/restore are implemented using the private shared creative-asset bucket. NoteLab2 and CAM Studio still need library browsing/import adapters. Browser/device audio verification remains distinct from CI.",
+    notes: "Repo: Classic4440/CamStudio (private). Local-first studio with optional shared Supabase cloud project. LANES, NoteLab and CAM Studio now use the same creative-app Supabase Auth project for account credentials; CAM OS remains separate. LANES metadata/MIDI snapshots and project audio upload/restore are implemented using the private shared creative-asset bucket. NoteLab and CAM Studio still need library browsing/import adapters. Browser/device audio verification remains distinct from CI.",
   },
   {
     id: "proj-camstudio-earlier",
@@ -107,14 +107,14 @@ export const PROJECT_CATALOGUE: CatalogueEntry[] = [
 export function mergeCatalogue(saved: Project[]): Project[] {
   const out = saved.map((project) => ({ ...project }));
   for (const entry of PROJECT_CATALOGUE) {
-    const { legacy, ...fresh } = entry;
+    const { legacy, legacyAliases, ...fresh } = entry;
     const index = out.findIndex((project) => project.id === entry.id);
     if (index === -1) {
       out.push(fresh);
       continue;
     }
     const current = out[index];
-    const baselines = [...(legacy ? [legacy] : []), ...(entry.legacyAliases ?? [])];
+    const baselines = [...(legacy ? [legacy] : []), ...(legacyAliases ?? [])];
     const untouched = baselines.some((old) =>
       current.summary === old.summary && current.stack === old.stack && current.notes === (old.notes ?? ""),
     );

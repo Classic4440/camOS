@@ -15,10 +15,11 @@ permissions:
 
 concurrency:
   group: release-spec-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   release-spec:
+    if: github.repository == 'Classic4440/camOS' && github.ref == 'refs/heads/main' && inputs.confirm_complete == 'YES'
     name: Validate version and release metadata
     runs-on: ubuntu-latest
     steps:

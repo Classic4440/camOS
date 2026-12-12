@@ -20,7 +20,7 @@ Active (worked on in the last weeks):
 | Repo | Visibility | What it is | When to open it |
 |------|------------|------------|-----------------|
 | **[camOS](https://github.com/Classic4440/camOS)** (this) | Public | Private owner desk: life, work, releases, brand, vault, codes | Always start here for context and navigation |
-| **[NoteLab](https://github.com/Classic4440/NoteLab)** | Private | Creation + learning workspace: FL Studio recipes, composer engines, Uganda instrumental packs, Vocal Lab / Vocal Repair, piano roll, AI Studio. Offline PWA, five themes | Creation, generation, vocals, “Send to Lanes” |
+| **[NoteLab](https://github.com/ClassicBrandCo/NoteLab)** | Private source + mirror | Music production workspace for beat production, MIDI composition, vocal recording/repair, learning and offline PWA | Source: ClassicBrandCo/NoteLab; deployment mirror: Classic4440/NoteLab; Worker: notelab.uwon.workers.dev |
 | **[lanes](https://github.com/Classic4440/lanes)** | Public | Deep audio analysis + multi-track studio (tempo, key, stems, MIDI, arrangement) | Analysis, stems, MIDI conversion, timeline |
 | **[camleinad](https://github.com/Classic4440/camleinad)** | Private | Public artist website: releases, player, videos, journal, admin (hero slides, Producer's Cut), lyric videos built by GitHub Actions | What fans see on the public site |
 | **[CamStudio](https://github.com/Classic4440/CamStudio)** | Private | CAM Studio: local-first browser studio (import, mic capture, multitrack editing, vocal effects, WAV render, CAMX backup) with optional shared creative-app Supabase integration | Browser studio work |
@@ -34,7 +34,7 @@ Reference only (do not build on these):
 | [SocketObit](https://github.com/Classic4440/SocketObit) | Electron + React anti-detect browser manager on Supabase |
 | [camleinad-public](https://github.com/Classic4440/camleinad-public), [LANES-001](https://github.com/Classic4440/LANES-001) | Archived. Active work is in camleinad, NoteLab and lanes |
 
- > **Do not use** `camleinad-public` or `LANES-001`: those are archived. NoteLab is active; its source and deployment mirror are listed above.
+> **Do not use** `camleinad-public` or `LANES-001`: those are archived. NoteLab is active; its source and deployment mirror are listed above.
 
 The same list lives inside the desk at **Lab** (`/lab`), kept in `src/lib/camos/catalogue.ts`. Saved desks pick up new entries automatically and never lose edits you made.
 
@@ -217,7 +217,7 @@ Use a working branch for incremental commits. Do not expect pushes or PR updates
 
 When you change how the repos relate to each other, update:
 1. This README (developer map)
-2. [NoteLab/docs/SYSTEM_MAP.md](https://github.com/Classic4440/NoteLab/blob/main/docs/SYSTEM_MAP.md) (canonical architecture)
+2. [NoteLab/docs/SYSTEM_MAP.md](https://github.com/ClassicBrandCo/NoteLab/blob/main/docs/SYSTEM_MAP.md) (canonical architecture)
 
 ---
 
