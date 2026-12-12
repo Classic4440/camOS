@@ -49,3 +49,10 @@ This standard applies to NoteLab, camOS, CamStudio, camleinad, and lanes. When s
 ## Batched CI delivery
 
 Incremental corrections belong on a working branch. Pushes to that branch and pull-request updates are not release triggers. Once the complete change collection is reviewed and squash-merged to `main`, use the manual release workflow once with its explicit readiness confirmation. The release metadata workflow must compare the complete squash-merge diff against its first parent, so a batch of many small branch commits is validated as one release unit. See [ENGINEERING_DELIVERY_POLICY.md](ENGINEERING_DELIVERY_POLICY.md).
+
+
+## Cloudflare release gate
+
+CamOS does not run a duplicate full GitHub Actions pipeline. The Cloudflare Workers Build connected to `Classic4440/camOS:main` runs `npm run release:check`, typecheck, lint, tests and the production build before `npx wrangler deploy`. Documentation-only paths are excluded. Working branches are the staging area; only a complete reviewed collection is merged to `main`. The `[release-ready]` commit label is an audit convention, not a technical trigger.
+
+**Build-identity gap:** this standard also requires version/build/commit identity to be embedded in the client bundle and visible in diagnostics/About. That display has not yet been verified in camOS. Do not mark the full release standard compliant until that item is implemented and tested.
