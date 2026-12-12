@@ -43,4 +43,16 @@ Diagnostics must capture the identity from the running bundle. They must not inf
 
 Documentation-only changes that do not alter shipped code or build output may keep the application version unchanged. Dependency, configuration, asset, or build-pipeline changes that affect the shipped artifact require a version increment. Emergency hotfixes still follow the same identity and verification requirements; do not omit metadata to save time.
 
-This standard applies to NoteLab2, camOS, CamStudio, camleinad, and lanes. When shared tooling is introduced, it may automate these checks, but automation must fail closed when the version, lockfile, or build identity is missing.
+This standard applies to NoteLab, camOS, CamStudio, camleinad, and lanes. When shared tooling is introduced, it may automate these checks, but automation must fail closed when the version, lockfile, or build identity is missing.
+
+
+## Batched CI delivery
+
+Incremental corrections belong on a working branch. Pushes to that branch and pull-request updates are not release triggers. Once the complete change collection is reviewed, use the repository-specific main-branch release gate documented in `ENGINEERING_DELIVERY_POLICY.md`. camOS validates release metadata, tests and the production build inside its Cloudflare Workers Build; NoteLab validates in its source GitHub CI before mirror sync. See [ENGINEERING_DELIVERY_POLICY.md](ENGINEERING_DELIVERY_POLICY.md).
+
+
+## Cloudflare release gate
+
+CamOS does not run a duplicate full GitHub Actions pipeline. The Cloudflare Workers Build connected to `Classic4440/camOS:main` runs `npm run release:check`, typecheck, lint, tests and the production build before `npx wrangler deploy`. Documentation-only paths are excluded. Working branches are the staging area; only a complete reviewed collection is merged to `main`. The `[release-ready]` commit label is an audit convention, not a technical trigger.
+
+**Build-identity gap:** this standard also requires version/build/commit identity to be embedded in the client bundle and visible in diagnostics/About. That display has not yet been verified in camOS. Do not mark the full release standard compliant until that item is implemented and tested.

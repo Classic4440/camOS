@@ -2,14 +2,17 @@ import type { Project } from "./types";
 
 /**
  * Current record of the CAM stack, kept in step with the repositories.
- * Last reviewed: 2026-11-30. Update this file (and the README repo map) when a repo changes role.
+ * Last reviewed: 2026-12-12. Update this file (and the README repo map) when a repo changes role.
  *
  * `legacy` holds the text an entry used to carry as its seeded default. A saved desk whose
  * entry still matches it has never been edited by the owner, so it is refreshed. Anything the
  * owner has changed is left alone.
  */
+interface LegacySnapshot { summary: string; stack: string; notes?: string; }
+
 interface CatalogueEntry extends Project {
-  legacy?: { summary: string; stack: string };
+  legacy?: LegacySnapshot;
+  legacyAliases?: LegacySnapshot[];
 }
 
 export const PROJECT_CATALOGUE: CatalogueEntry[] = [
@@ -34,18 +37,23 @@ export const PROJECT_CATALOGUE: CatalogueEntry[] = [
   },
   {
     id: "proj-notelab",
-    name: "NoteLab2",
-    summary: "Creation and learning workspace for FL Studio: full-song arrangements, phrase-based composer engines, Uganda instrumental packs, Vocal Lab and Vocal Repair, piano roll, AI Studio. Works offline as a PWA. Five themes (dark, light, paper, midnight, forest).",
+    name: "NoteLab",
+    summary: "Music production workspace for beat creation, MIDI composition, Vocal Lab and Vocal Repair, learning and offline PWA workflows.",
     stack: "React 18, TypeScript, Vite, Tailwind, Tone.js, Supabase, Cloudflare Workers",
     status: "active",
     href: "https://notelab.uwon.workers.dev",
-    notes: "Repo: Classic4440/NoteLab2 (private). Architecture: docs/SYSTEM_MAP.md and docs/COMPOSER_ENGINE.md in that repo. Installs, tests and builds run in GitHub Actions.",
+    notes: "Source repo: ClassicBrandCo/NoteLab (private); deployment mirror: Classic4440/NoteLab (private). Production Worker: notelab in Cloudflare account Cam. Batched release gate: working-branch pushes do not trigger full CI; merge the complete collection to source main, manually dispatch CI once; successful exact-SHA CI triggers fast-forward mirror sync, followed by Cloudflare live verification. A Git push is not proof of deployment.",
     legacy: { summary: "Audio analyzer for BPM and moving production visuals.", stack: "Web audio" },
+    legacyAliases: [{
+      summary: "Creation and learning workspace for FL Studio: full-song arrangements, phrase-based composer engines, Uganda instrumental packs, Vocal Lab and Vocal Repair, piano roll, AI Studio. Works offline as a PWA. Five themes (dark, light, paper, midnight, forest).",
+      stack: "React 18, TypeScript, Vite, Tailwind, Tone.js, Supabase, Cloudflare Workers",
+      notes: "Repo: Classic4440/NoteLab2 (private). Architecture: docs/SYSTEM_MAP.md and docs/COMPOSER_ENGINE.md in that repo. Installs, tests and builds run in GitHub Actions."
+    }],
   },
   {
     id: "proj-lanes",
     name: "LANES",
-    summary: "Deep audio analysis and multi-track studio: tempo, key, stems, MIDI conversion, arrangement, timeline. Receives “Send to Lanes” from NoteLab2.",
+    summary: "Deep audio analysis and multi-track studio: tempo, key, stems, MIDI conversion, arrangement, timeline. Receives “Send to Lanes” from NoteLab.",
     stack: "React, Vite, TypeScript, Cloudflare Workers",
     status: "active",
     href: "https://lanes.uwon.workers.dev",
@@ -59,7 +67,7 @@ export const PROJECT_CATALOGUE: CatalogueEntry[] = [
     stack: "React, Vite, TypeScript, Web Audio, IndexedDB, Supabase",
     status: "active",
     href: "https://camstudio.uwon.workers.dev",
-    notes: "Repo: Classic4440/CamStudio (private). Local-first studio with optional shared Supabase cloud project. LANES, NoteLab2 and CAM Studio now use the same creative-app Supabase Auth project for account credentials; CAM OS remains separate. LANES metadata/MIDI snapshots and project audio upload/restore are implemented using the private shared creative-asset bucket. NoteLab2 and CAM Studio still need library browsing/import adapters. Browser/device audio verification remains distinct from CI.",
+    notes: "Repo: Classic4440/CamStudio (private). Local-first studio with optional shared Supabase cloud project. LANES, NoteLab and CAM Studio now use the same creative-app Supabase Auth project for account credentials; CAM OS remains separate. LANES metadata/MIDI snapshots and project audio upload/restore are implemented using the private shared creative-asset bucket. NoteLab and CAM Studio still need library browsing/import adapters. Browser/device audio verification remains distinct from CI.",
   },
   {
     id: "proj-camstudio-earlier",
@@ -99,16 +107,17 @@ export const PROJECT_CATALOGUE: CatalogueEntry[] = [
 export function mergeCatalogue(saved: Project[]): Project[] {
   const out = saved.map((project) => ({ ...project }));
   for (const entry of PROJECT_CATALOGUE) {
-    const { legacy, ...fresh } = entry;
+    const { legacy, legacyAliases, ...fresh } = entry;
     const index = out.findIndex((project) => project.id === entry.id);
     if (index === -1) {
       out.push(fresh);
       continue;
     }
     const current = out[index];
-    const untouched = legacy
-      ? current.summary === legacy.summary && current.stack === legacy.stack && current.notes === ""
-      : false;
+    const baselines = [...(legacy ? [legacy] : []), ...(legacyAliases ?? [])];
+    const untouched = baselines.some((old) =>
+      current.summary === old.summary && current.stack === old.stack && current.notes === (old.notes ?? ""),
+    );
     if (untouched) out[index] = { ...fresh, status: current.status === "recorded" ? fresh.status : current.status };
   }
   return out;
