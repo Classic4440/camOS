@@ -213,7 +213,7 @@ Dev server listens on `0.0.0.0:8080`.
 
 ## Contributing
 
-Use a working branch for incremental commits. Do not expect pushes or PR updates to run full CI. Once the complete collection is ready, squash-merge it to `main` in one commit; `[release-ready]` is the audit label, not a Cloudflare trigger. Working-branch pushes do not trigger production builds. The main-only Cloudflare Workers Build runs release metadata validation, typecheck, lint, tests and the production build before deployment. CamOS does not consume GitHub Actions minutes for a duplicate full CI run. See [docs/ENGINEERING_DELIVERY_POLICY.md](docs/ENGINEERING_DELIVERY_POLICY.md).
+Use a working branch for incremental commits. Do not expect pushes or PR updates to run full CI. Once the complete collection is ready, squash-merge it to `main` in one commit; `[release-ready]` is the audit label, not a Cloudflare trigger. Working-branch pushes do not trigger production builds. The main-only Cloudflare Workers Build runs release metadata validation, a high-severity production dependency audit, typecheck, lint, tests and the production build before deployment; preview builds are disabled. CamOS does not consume GitHub Actions minutes for a duplicate full CI run. See [docs/ENGINEERING_DELIVERY_POLICY.md](docs/ENGINEERING_DELIVERY_POLICY.md).
 
 When you change how the repos relate to each other, update:
 1. This README (developer map)
