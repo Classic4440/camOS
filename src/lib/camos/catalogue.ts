@@ -38,7 +38,7 @@ export const PROJECT_CATALOGUE: CatalogueEntry[] = [
   {
     id: "proj-notelab",
     name: "NoteLab",
-    summary: "Music production workspace for beat creation, MIDI composition, vocal recording and repair, learning and offline PWA workflows.",
+    summary: "Music production workspace for beat creation, MIDI composition, Vocal Lab and Vocal Repair, learning and offline PWA workflows.",
     stack: "React 18, TypeScript, Vite, Tailwind, Tone.js, Supabase, Cloudflare Workers",
     status: "active",
     href: "https://notelab.uwon.workers.dev",
