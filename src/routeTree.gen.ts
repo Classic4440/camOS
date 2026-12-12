@@ -25,6 +25,7 @@ import { Route as AppPersonalRouteImport } from './routes/_app/personal'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppTradingRouteImport } from './routes/_app/trading'
 import { Route as AppVaultRouteImport } from './routes/_app/vault'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -105,6 +106,11 @@ const AppVaultRoute = AppVaultRouteImport.update({
   path: '/vault',
   getParentRoute: () => AppRoute,
 } as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRoute
   '/trading': typeof AppTradingRoute
   '/vault': typeof AppVaultRoute
+  '/welcome': typeof WelcomeRoute
 }
 export interface FileRoutesByTo {
   '/analytics': typeof AppAnalyticsRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/trading': typeof AppTradingRoute
   '/vault': typeof AppVaultRoute
   '/': typeof AppIndexRoute
+  '/welcome': typeof WelcomeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -158,6 +166,7 @@ export interface FileRoutesById {
   '/_app/trading': typeof AppTradingRoute
   '/_app/vault': typeof AppVaultRoute
   '/_app/': typeof AppIndexRoute
+  '/welcome': typeof WelcomeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/trading'
     | '/vault'
+    | '/welcome'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/analytics'
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/trading'
     | '/vault'
     | '/'
+    | '/welcome'
   id:
     | '__root__'
     | '/_app'
@@ -212,10 +223,12 @@ export interface FileRouteTypes {
     | '/_app/trading'
     | '/_app/vault'
     | '/_app/'
+    | '/welcome'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  WelcomeRoute: typeof WelcomeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -332,6 +345,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppVaultRouteImport
       parentRoute: typeof AppRoute
     }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -375,6 +395,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  WelcomeRoute: WelcomeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
