@@ -265,4 +265,4 @@ NoteLab and CAM Studio use the shared Supabase Auth project for app sign-in. LAN
 
 **2026-12-12**
 - Updated the active NoteLab repository identity to `ClassicBrandCo/NoteLab` source plus `Classic4440/NoteLab` deployment mirror; removed the obsolete archived-NoteLab listing.
-- Documented batched branch delivery and manual release validation in the engineering policy; updated the `/lab` catalogue to refresh untouched legacy NoteLab records.
+- Documented batched branch delivery and Cloudflare-native release validation in the engineering policy; updated the `/lab` catalogue to refresh untouched legacy NoteLab records.

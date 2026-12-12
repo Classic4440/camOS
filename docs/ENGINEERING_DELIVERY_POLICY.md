@@ -19,9 +19,10 @@ A release is a complete, reviewed collection of related files—not one file, on
 - Do not create a new branch or CI run for every file. Do not push incomplete collections to a deployment mirror.
 - There is no arbitrary minimum number of pushes, commits or files. The readiness condition is semantic: every required implementation file, test, doc, version, changelog and lockfile update is present.
 - Review the complete diff, then squash-merge the finished collection to the canonical source `main`.
-- Put `[ci-ready]` (NoteLab) or `[release-ready]` (camOS) in the one final squash-merge commit title, or manually dispatch the repository's release gate once on `main` with `confirm_complete=YES`. Do not dispatch while another run is active or queued.
+- NoteLab: put `[ci-ready]` in the one final squash-merge commit title on source `main`; this triggers its single full GitHub CI run. The sync workflow then promotes only that exact successful SHA.
+- camOS: keep all incomplete work on a working branch; one complete code-affecting push to `main` triggers its Cloudflare Workers Build. `[release-ready]` is an audit label only; Cloudflare does not parse it. There is no GitHub Actions release workflow for camOS.
 
-The manual readiness confirmation—not a file count or each incremental push—is the one deliberate trigger.
+The explicit NoteLab commit marker and camOS main-only Cloudflare trigger—not a file count or each incremental push—are the readiness controls.
 
 ## 3. NoteLab source, mirror and production chain
 
@@ -36,7 +37,7 @@ NoteLab release sequence:
 
 1. Batch work on a working branch; branch pushes and PR updates do not start full CI.
 2. Squash-merge the complete collection to `ClassicBrandCo/NoteLab:main`.
-3. Dispatch its single `CI` workflow once on `main` with `confirm_complete=YES`.
+3. Make the one squash-merge commit to source `main` with `[ci-ready]` in its title. This starts the single full CI run.
 4. CI checks release metadata, `npm ci`, TypeScript, lint, unit tests, production build, Chromium and Firefox browser checks, and the production dependency audit.
 5. Only successful completion of that exact CI run triggers `sync-to-classic4440.yml`. It verifies the sync token identity and destination push permission, transfers the exact SHA, and refuses non-fast-forward updates.
 6. The mirror hand-off is followed by Cloudflare deployment and `verify-cloudflare-live.yml`.
@@ -44,7 +45,7 @@ NoteLab release sequence:
 
 A source CI pass is not a deployment. A mirror push is not a deployment. Cloudflare deployment metadata and live exact-source verification are mandatory evidence.
 
-## 4. camOS release gate and current limitation
+## 4. camOS Cloudflare-native release gate
 
 camOS does not run full application tests in GitHub Actions; this avoids consuming the constrained GitHub Actions budget for a duplicate copy of the Cloudflare build. Working-branch pushes and pull-request updates do not trigger production builds. After the complete collection is reviewed, squash-merge it to `main` in one commit. `[release-ready]` is the recommended audit label in the commit title; Cloudflare does not parse this label. The Cloudflare trigger itself is restricted to `main` and excludes documentation-only paths.
 
@@ -83,7 +84,7 @@ The `Cam` account is the confirmed home for the live camOS and NoteLab Workers. 
 | Worker | GitHub repository / branch | Auto-build | Build command | Deploy command | Cache | Build token label |
 |---|---|---:|---|---|---:|---|
 | `notelab` | `Classic4440/NoteLab:main` | Enabled | `npm run build` | `npx wrangler deploy` | Off | `CamStudio Workers Builds - 2026-12-09 23:09` |
-| `camos` | `Classic4440/camOS:main` | Enabled | `npm run typecheck && npm run lint && npm test && npm run build` | `npx wrangler deploy` | On | `camos build token` |
+| `camos` | `Classic4440/camOS:main` | Enabled | `npm run release:check && npm run typecheck && npm run lint && npm test && npm run build` | `npx wrangler deploy` | On | `camos build token` |
 
 Both triggers include `main`; the production path filter excludes `docs/**`, `*.md`, `**/*.md` and `**/*.mdx` documentation-only changes. This is why incomplete work must stay on a working branch: a push to the mirror's `main` with code/config changes triggers a Cloudflare build automatically. The camOS production command now runs typecheck, lint and tests before the production build/deploy; NoteLab is already gated by its source GitHub CI before mirror sync. NoteLab's latest successful Workers Build in the audit was build `0af155d3-4745-4407-9e97-8ad62eb8d050` for commit `7a82b1b586650d07b99cf59eab07d056726c7805` on 2026-12-12. camOS's latest successful build was `079b7203-2d2d-41a2-b878-cd2925168d44` for commit `93712892d51064823cabd7b9bb52f510639ae137` on 2026-12-04.
 
@@ -91,7 +92,7 @@ The two connected Cloudflare accounts both reported `has_reached_build_minutes_l
 
 Cloudflare API credentials, Workers Builds/Git integration, Worker secrets and GitHub's `CLASSIC4440_SYNC_TOKEN` are separate credential domains. Never copy secret values into source, docs, logs or chat. Only document secret names when required; never document their values.
 
-The Cloudflare API deployment history currently reports the NoteLab and camOS deployments as Wrangler-origin deployments. Confirm the actual configured build/deploy mechanism in Cloudflare before claiming a Git-connected Workers Build is active. Record the real build/deployment ID.
+Cloudflare reports the deploy operation as Wrangler-origin because the connected Workers Build executes `npx wrangler deploy`. The GitHub repository connection, `main` branch trigger, auto-build setting and path filters were inspected directly on 2026-12-12.
 
 ## 7. GitHub Actions budget
 
@@ -99,7 +100,7 @@ Actions usage is primarily based on runner execution time and runner type—not 
 
 - Incremental working-branch pushes are cheap under this policy because no full workflow matches them.
 - Dependency installation, production builds and Playwright browser suites are the expensive work.
-- Release metadata checks are kept inside the one manual release gate where possible.
+- NoteLab's release metadata check is inside its single GitHub CI gate. camOS runs its release metadata check inside Cloudflare Workers Builds to avoid a duplicate GitHub Actions runner.
 - Diagnostics are for a specific failure, not a second routine pipeline.
 - Do not rerun successful jobs or start parallel diagnostic/full CI runs without a reason.
 - Fix all known failures in one coherent follow-up collection, then dispatch once.
@@ -110,7 +111,8 @@ For each release, record:
 
 - Canonical source repository, working branch and final squash-merge SHA.
 - Full diff and proof that implementation, tests, docs, version, changelog and lockfile were included.
-- CI run URL/ID, event type, branch, exact head SHA and conclusion.
+- NoteLab: CI run URL/ID, event type, branch, exact head SHA and conclusion.
+- camOS: Cloudflare Workers Build ID, source commit, branch, release-check/typecheck/lint/test/build logs and deploy result; there is no GitHub Actions CI run for camOS.
 - Release metadata result, test counts, build result and dependency audit.
 - Exact source-to-mirror sync run and destination SHA.
 - Cloudflare account name, Worker name, build/deployment ID, app version, source commit and branch.

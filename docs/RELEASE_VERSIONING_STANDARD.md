@@ -48,7 +48,7 @@ This standard applies to NoteLab, camOS, CamStudio, camleinad, and lanes. When s
 
 ## Batched CI delivery
 
-Incremental corrections belong on a working branch. Pushes to that branch and pull-request updates are not release triggers. Once the complete change collection is reviewed and squash-merged to `main`, use the manual release workflow once with its explicit readiness confirmation. The release metadata workflow must compare the complete squash-merge diff against its first parent, so a batch of many small branch commits is validated as one release unit. See [ENGINEERING_DELIVERY_POLICY.md](ENGINEERING_DELIVERY_POLICY.md).
+Incremental corrections belong on a working branch. Pushes to that branch and pull-request updates are not release triggers. Once the complete change collection is reviewed, use the repository-specific main-branch release gate documented in `ENGINEERING_DELIVERY_POLICY.md`. camOS validates release metadata, tests and the production build inside its Cloudflare Workers Build; NoteLab validates in its source GitHub CI before mirror sync. See [ENGINEERING_DELIVERY_POLICY.md](ENGINEERING_DELIVERY_POLICY.md).
 
 
 ## Cloudflare release gate
