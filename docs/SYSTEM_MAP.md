@@ -71,9 +71,9 @@ Preserve product-specific information architecture and high-density workflows. T
 - camOS is the central project catalogue and owner operations desk. Its Lab project list is maintained in src/lib/camos/catalogue.ts.
 - When a product changes repository, deployment, role, or status, update the catalogue, camOS README, this system map and relevant product documentation together.
 - NoteLab source changes are validated in source CI before the exact successful commit is synchronized to the deployment mirror.
-- camOS uses its Cloudflare Workers Build as its single application validation and deployment gate. Incomplete changes remain on a working branch until the complete collection is reviewed and promoted to main.
+- camOS source of truth is `Classic4440/camOS:main`; reviewed main commits are synced to `ClassicBrandCo/camOS:main` by `.github/workflows/sync-to-classicbrandco.yml` using source secret `CLASSIC4440_CamOS_SYNC_PAT`. Mirror-side `.github/workflows/ci.yml` runs validation only in `ClassicBrandCo/camOS`. The sync is fast-forward-only and fails closed on divergence. Incomplete changes remain on a working branch until reviewed and promoted to source main.
 - Documentation-only changes do not require an application version increment or production deployment, but their GitHub commit and final branch state must still be verified.
-- Never claim production success based only on a commit, PR merge, source CI result, or mirror synchronization. Verify the correct Cloudflare account, Worker, build/deployment ID, commit and live version.
+- Never claim production success based only on a commit, PR merge, source-to-mirror sync, or mirror CI result. Verify the correct Cloudflare account, configured source repository, Worker, build/deployment ID, commit and live version.
 - Read docs/ENGINEERING_DELIVERY_POLICY.md and docs/AGENTS.md before making repository, workflow, catalogue or deployment changes.
 
 ## 6. Related documentation
