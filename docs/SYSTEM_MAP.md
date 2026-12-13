@@ -10,7 +10,7 @@ This document is the central cross-project orientation map for engineers and AI 
 
 | Product | Source repository | Deployment repository / hosting | Responsibility |
 |---|---|---|---|
-| **camOS** | [Classic4440/camOS](https://github.com/Classic4440/camOS) | Cloudflare Worker: [camos.uwon.workers.dev](https://camos.uwon.workers.dev) | Private single-owner command centre, project catalogue, operations, releases, finance, vault and orchestration |
+| **camOS** | [Classic4440/camOS](https://github.com/Classic4440/camOS) | CI mirror: [ClassicBrandCo/camOS](https://github.com/ClassicBrandCo/camOS); Cloudflare Worker: [camos.uwon.workers.dev](https://camos.uwon.workers.dev) | Private single-owner command centre, project catalogue, operations, releases, finance, vault and orchestration |
 | **NoteLab** | [ClassicBrandCo/NoteLab](https://github.com/ClassicBrandCo/NoteLab) | Mirror: [Classic4440/NoteLab](https://github.com/Classic4440/NoteLab); Worker: [notelab.uwon.workers.dev](https://notelab.uwon.workers.dev) | Music production, MIDI composition, vocal recording/repair, learning and offline PWA |
 | **LANES** | [Classic4440/lanes](https://github.com/Classic4440/lanes) | Cloudflare Worker: [lanes.uwon.workers.dev](https://lanes.uwon.workers.dev) | Audio analysis, stem workflows, MIDI conversion and multitrack arrangement |
 | **CamStudio** | [Classic4440/CamStudio](https://github.com/Classic4440/CamStudio) | Cloudflare Worker: [camstudio.uwon.workers.dev](https://camstudio.uwon.workers.dev) | Local-first browser studio, recording, multitrack editing, vocal effects and CAMX backup |
