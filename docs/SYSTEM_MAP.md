@@ -1,0 +1,84 @@
+# CAM Ecosystem — System Map
+
+**Last updated:** 2026-12-13  
+**Maintained in:** Classic4440/camOS  
+**Owner desk:** https://camos.uwon.workers.dev
+
+This document is the central cross-project orientation map for engineers and AI agents. The camOS README remains the human-facing project entry point. For detailed NoteLab architecture and integration contracts, use the canonical NoteLab system map linked below.
+
+## 1. Active applications and canonical identities
+
+| Product | Source repository | Deployment repository / hosting | Responsibility |
+|---|---|---|---|
+| **camOS** | [Classic4440/camOS](https://github.com/Classic4440/camOS) | Cloudflare Worker: [camos.uwon.workers.dev](https://camos.uwon.workers.dev) | Private single-owner command centre, project catalogue, operations, releases, finance, vault and orchestration |
+| **NoteLab** | [ClassicBrandCo/NoteLab](https://github.com/ClassicBrandCo/NoteLab) | Mirror: [Classic4440/NoteLab](https://github.com/Classic4440/NoteLab); Worker: [notelab.uwon.workers.dev](https://notelab.uwon.workers.dev) | Music production, MIDI composition, vocal recording/repair, learning and offline PWA |
+| **LANES** | [Classic4440/lanes](https://github.com/Classic4440/lanes) | Cloudflare Worker: [lanes.uwon.workers.dev](https://lanes.uwon.workers.dev) | Audio analysis, stem workflows, MIDI conversion and multitrack arrangement |
+| **CamStudio** | [Classic4440/CamStudio](https://github.com/Classic4440/CamStudio) | Cloudflare Worker: [camstudio.uwon.workers.dev](https://camstudio.uwon.workers.dev) | Local-first browser studio, recording, multitrack editing, vocal effects and CAMX backup |
+| **camleinad** | [Classic4440/camleinad](https://github.com/Classic4440/camleinad) | Cloudflare Pages / configured production host | Public artist storefront, releases, media, journal and Admin dashboard |
+
+### NoteLab naming and deployment rules
+
+- **NoteLab** is the permanent product name. **NoteLab2** is retired and must not be used as the current product, repository, or Worker name.
+- Production origin: https://notelab.uwon.workers.dev.
+- Canonical source: ClassicBrandCo/NoteLab, branch main.
+- Deployment mirror: Classic4440/NoteLab, branch main.
+- Cloudflare Workers Builds deploys from the mirror after the source CI sync succeeds. A source CI pass or mirror push alone is not proof of production deployment.
+- Historical NoteLab2 references may remain only when clearly describing legacy data, migrations, or prior history.
+- Canonical detailed architecture and integration status: [NoteLab/docs/SYSTEM_MAP.md](https://github.com/ClassicBrandCo/NoteLab/blob/main/docs/SYSTEM_MAP.md).
+
+## 2. Product flow
+
+```text
+NoteLab  →  create, compose, learn, generate MIDI and vocal takes
+   ↓
+LANES    →  analyse, edit, stem-separate, arrange and bounce
+   ↓
+camOS    →  manage projects, releases, tasks, decisions and operations
+   ↓
+camleinad → publish the public artist experience
+
+CamStudio remains the local-first browser studio and can exchange creative assets through explicitly authorized integration paths.
+```
+
+This is a workflow map, not an implicit trust boundary. Cross-application data access must use explicit, scoped APIs and least-privilege authorization.
+
+## 3. Identity and security boundaries
+
+- camOS is a private, single-owner operating desk with its own Better Auth server, owner gate and session boundary.
+- camOS is not part of the creative apps' shared Supabase Auth identity group. Do not add the camOS origin to the creative-app Auth redirect allow-list or reuse creative-app browser sessions here.
+- NoteLab and CamStudio use the shared creative-app Supabase Auth project. LANES has Supabase-backed cloud account/media functionality while its main app gate retains its separate Better Auth/Grok integration until the planned single-session migration is complete.
+- A shared domain, browser session, storage bucket, or Supabase project does not grant cross-application access.
+- Integrations must use scoped credentials, owner-scoped authorization and explicit API contracts. Never expose session tokens, vault contents, authenticator secrets, service-role keys, or other privileged data to another app.
+- Never commit secrets. Store production credentials only in their designated platform secret stores.
+
+## 4. Cross-ecosystem UI/UX standard
+
+The required design baseline is [docs/UI_UX_GUIDELINES.md](UI_UX_GUIDELINES.md). It applies to camOS, NoteLab, LANES, CamStudio, camleinad, and future CAM applications.
+
+Core requirements:
+
+- **Mobile:** Persistent bottom navigation or equivalent thumb-zone access; critical actions must be reachable without scrolling and must not be stranded below the fold. Respect safe areas and touch target sizing.
+- **Desktop:** Collapsible sidebars, sticky headers, anchored high-frequency controls and responsive CSS Grid.
+- **Visual language:** Selective frosted glass, consistent xl/2xl corner radii, restrained shadows and purposeful smooth micro-interactions.
+- **Accessibility:** Keyboard support, visible focus, adequate contrast, reduced-motion support and responsive reflow.
+
+Preserve product-specific information architecture and high-density workflows. The goal is consistent ergonomics, not identical screens.
+
+## 5. Repository and release ownership
+
+- camOS is the central project catalogue and owner operations desk. Its Lab project list is maintained in src/lib/camos/catalogue.ts.
+- When a product changes repository, deployment, role, or status, update the catalogue, camOS README, this system map and relevant product documentation together.
+- NoteLab source changes are validated in source CI before the exact successful commit is synchronized to the deployment mirror.
+- camOS uses its Cloudflare Workers Build as its single application validation and deployment gate. Incomplete changes remain on a working branch until the complete collection is reviewed and promoted to main.
+- Documentation-only changes do not require an application version increment or production deployment, but their GitHub commit and final branch state must still be verified.
+- Never claim production success based only on a commit, PR merge, source CI result, or mirror synchronization. Verify the correct Cloudflare account, Worker, build/deployment ID, commit and live version.
+- Read docs/ENGINEERING_DELIVERY_POLICY.md and docs/AGENTS.md before making repository, workflow, catalogue or deployment changes.
+
+## 6. Related documentation
+
+| Document | Scope |
+|---|---|
+| [UI_UX_GUIDELINES.md](UI_UX_GUIDELINES.md) | Shared ergonomics, responsive layout, visual language and accessibility |
+| [ENGINEERING_DELIVERY_POLICY.md](ENGINEERING_DELIVERY_POLICY.md) | Batched delivery, CI/deployment gates, ownership and audit evidence |
+| [AGENTS.md](AGENTS.md) | Repository-specific agent and sandbox rules |
+| [NoteLab SYSTEM_MAP.md](https://github.com/ClassicBrandCo/NoteLab/blob/main/docs/SYSTEM_MAP.md) | NoteLab architecture, endpoints, shared storage and integration status |
