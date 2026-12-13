@@ -48,11 +48,15 @@ This standard applies to NoteLab, camOS, CamStudio, camleinad, and lanes. When s
 
 ## Batched CI delivery
 
-Incremental corrections belong on a working branch. Pushes to that branch and pull-request updates are not release triggers. Once the complete change collection is reviewed, use the repository-specific main-branch release gate documented in `ENGINEERING_DELIVERY_POLICY.md`. camOS validates release metadata, tests and the production build inside its Cloudflare Workers Build; NoteLab validates in its source GitHub CI before mirror sync. See [ENGINEERING_DELIVERY_POLICY.md](ENGINEERING_DELIVERY_POLICY.md).
+Incremental corrections belong on a working branch. Pushes to that branch and pull-request updates are not release triggers. Once the complete change collection is reviewed, use the repository-specific main-branch release gate documented in `ENGINEERING_DELIVERY_POLICY.md`.
+
+For camOS, `Classic4440/camOS:main` is the canonical source. The source-side `.github/workflows/sync-to-classicbrandco.yml` fast-forwards the exact main commit to `ClassicBrandCo/camOS:main` using the source Actions secret `CLASSIC4440_CamOS_SYNC_PAT`. The mirror-side `.github/workflows/ci.yml` performs release metadata validation, production dependency audit, typecheck, lint, tests and build. Both workflows are stored in the source repository; repository guards ensure the sync job runs only in the source and the CI job runs only in the mirror. The sync is non-force and fails closed on divergence. Documentation-only changes are synced but excluded from full mirror CI.
+
+NoteLab retains its separate source CI and mirror promotion sequence. See [ENGINEERING_DELIVERY_POLICY.md](ENGINEERING_DELIVERY_POLICY.md).
 
 
 ## Cloudflare release gate
 
-CamOS does not run a duplicate full GitHub Actions pipeline. The Cloudflare Workers Build connected to `Classic4440/camOS:main` runs `npm run release:check`, a high-severity production dependency audit, typecheck, lint, tests and the production build before `npx wrangler deploy`. Documentation-only paths are excluded. Working branches are the staging area; only a complete reviewed collection is merged to `main`. The `[release-ready]` commit label is an audit convention, not a technical trigger.
+Cloudflare Workers Builds is a separate deployment stage from the camOS GitHub source-to-mirror sync and mirror CI. The last recorded Workers Builds configuration (2026-12-12) was connected to `Classic4440/camOS:main` and ran `npm run release:check`, a high-severity production dependency audit, typecheck, lint, tests and the production build before `npx wrangler deploy`. Treat that as the last verified configuration, not proof that the current connection remains unchanged. Verify the active Cloudflare account, repository, branch, build ID and live Worker before claiming deployment. Documentation-only paths are excluded. Working branches are the staging area; only a complete reviewed collection is merged to canonical source `main`. The `[release-ready]` commit label is an audit convention, not a technical trigger.
 
 **Build-identity gap:** this standard also requires version/build/commit identity to be embedded in the client bundle and visible in diagnostics/About. That display has not yet been verified in camOS. Do not mark the full release standard compliant until that item is implemented and tested.
