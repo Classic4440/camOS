@@ -1,5 +1,12 @@
 # camOS changelog
 
+## 2026-12-13 — Ecosystem system map and UI/UX standard
+
+- Added docs/SYSTEM_MAP.md as the central cross-project map, including the permanent NoteLab name, source repository, deployment mirror and production Worker URL.
+- Added docs/UI_UX_GUIDELINES.md as the shared mobile reachability, desktop layout, visual language and accessibility baseline for camOS and the connected CAM applications.
+- Updated the README developer map to link the central system map and shared UI/UX standard. Documentation-only change; application version and production deployment unchanged.
+
+
 ## 0.1.0-beta.1 — 2026-12-12
 
 - Updated the Lab project catalogue to identify NoteLab's permanent source repository (`ClassicBrandCo/NoteLab`) and deployment mirror (`Classic4440/NoteLab`).
