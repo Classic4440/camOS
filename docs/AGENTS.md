@@ -26,9 +26,12 @@ This file is the Grok Build / App Builder sandbox contract used when working on 
 - Keep source repository, deployment mirror, Cloudflare account and Worker names explicit. Never expose secret values.
 
 
-## CamOS batched delivery and deployment
+## CamOS dual-account delivery and deployment
 
-- Accumulate all incremental changes on one `ops/**` or `work/**` branch. These branch pushes do not run GitHub Actions or Cloudflare production builds.
-- Once the full collection is reviewed, squash-merge it to `main` in one commit. Never push incomplete files to main. `[release-ready]` is an audit label only; Cloudflare does not parse it.
-- Cloudflare Workers Builds is connected to `Classic4440/camOS:main`. Its production command runs `npm run release:check`, typecheck, lint, tests and `npm run build` before `npx wrangler deploy`; docs-only paths are excluded and Cloudflare preview builds are disabled.
-- Record the Cloudflare build ID/result. The Cloudflare build is the application validation and deployment evidence.
+- Accumulate all related changes on one `work/**` or `ops/**` branch. Working-branch pushes and pull-request updates do not sync to the mirror or trigger production builds.
+- After review, squash-merge the complete collection to `Classic4440/camOS:main`. This repository is the canonical source of truth.
+- `.github/workflows/sync-to-classicbrandco.yml` fast-forwards the exact source `main` commit to `ClassicBrandCo/camOS:main` using the source repository secret `CLASSIC4440_CamOS_SYNC_PAT`. The workflow is guarded so it only runs in `Classic4440/camOS`; it is safe when copied to the mirror.
+- The sync is non-force. If the mirror contains commits not present in canonical `main`, the sync fails closed. Never force-push or bypass this protection.
+- `.github/workflows/ci.yml` is mirrored with the source and runs validation only in `ClassicBrandCo/camOS`. Documentation-only changes are synced but excluded from the mirror CI path filter.
+- Keep the source-to-mirror workflow, destination repository, secret name and repository guard intact. Never print, fetch, or commit secret values.
+- Cloudflare Workers Builds is a separate deployment gate. Verify its currently configured repository, account, Worker, build ID and exact source commit before claiming a production deployment; do not infer deployment from a mirror push or GitHub CI result.

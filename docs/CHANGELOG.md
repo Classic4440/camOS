@@ -1,5 +1,12 @@
 # camOS changelog
 
+## 2026-12-13 — Dual-account source sync and mirror CI
+
+- Established `Classic4440/camOS:main` as the canonical source and `ClassicBrandCo/camOS:main` as the CI execution mirror.
+- Added a guarded source-to-mirror workflow using the `CLASSIC4440_CamOS_SYNC_PAT` Actions secret; sync is fast-forward-only and fails closed on destination divergence.
+- Added mirror-only CI validation using scripts present in the canonical `package.json`; docs-only changes sync but are excluded from full validation.
+- Updated repository instructions, system map, README and engineering delivery policy. No application runtime files or version metadata changed; production deployment is not implied by the mirror sync or CI result.
+
 ## 2026-12-13 — Mandatory Apple-inspired ecosystem UX standard
 
 - Expanded docs/UI_UX_GUIDELINES.md into the mandatory cross-product implementation standard for camOS, CamStudio, NoteLab, LANES and camleinad.
