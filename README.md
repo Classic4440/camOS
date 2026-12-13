@@ -20,7 +20,7 @@ Active (worked on in the last weeks):
 | Repo | Visibility | What it is | When to open it |
 |------|------------|------------|-----------------|
 | **[camOS](https://github.com/Classic4440/camOS)** (this) | Public | Private owner desk: life, work, releases, brand, vault, codes | Always start here for context and navigation |
-| **[NoteLab](https://github.com/ClassicBrandCo/NoteLab)** | Private source + mirror | Music production workspace for beat production, MIDI composition, vocal recording/repair, learning and offline PWA | Source: ClassicBrandCo/NoteLab; deployment mirror: Classic4440/NoteLab; Worker: notelab.uwon.workers.dev |
+| **[NoteLab](https://github.com/ClassicBrandCo/NoteLab)** | Private source + mirror | Music production workspace for beat production, MIDI composition, vocal recording/repair, learning and offline PWA; formerly NoteLab2 | Source: ClassicBrandCo/NoteLab; deployment mirror: Classic4440/NoteLab; Worker: notelab.uwon.workers.dev |
 | **[lanes](https://github.com/Classic4440/lanes)** | Public | Deep audio analysis + multi-track studio (tempo, key, stems, MIDI, arrangement) | Analysis, stems, MIDI conversion, timeline |
 | **[camleinad](https://github.com/Classic4440/camleinad)** | Private | Public artist website: releases, player, videos, journal, admin (hero slides, Producer's Cut), lyric videos built by GitHub Actions | What fans see on the public site |
 | **[CamStudio](https://github.com/Classic4440/CamStudio)** | Private | CAM Studio: local-first browser studio (import, mic capture, multitrack editing, vocal effects, WAV render, CAMX backup) with optional shared creative-app Supabase integration | Browser studio work |
@@ -38,8 +38,9 @@ Reference only (do not build on these):
 
 The same list lives inside the desk at **Lab** (`/lab`), kept in `src/lib/camos/catalogue.ts`. Saved desks pick up new entries automatically and never lose edits you made.
 
-Canonical detailed architecture & integration status:  
-→ [NoteLab/docs/SYSTEM_MAP.md](https://github.com/ClassicBrandCo/NoteLab/blob/main/docs/SYSTEM_MAP.md)
+Central CAM ecosystem system map: [docs/SYSTEM_MAP.md](docs/SYSTEM_MAP.md)  
+Shared cross-project ergonomics and visual standard: [docs/UI_UX_GUIDELINES.md](docs/UI_UX_GUIDELINES.md)  
+Canonical NoteLab architecture and integration status: [NoteLab/docs/SYSTEM_MAP.md](https://github.com/ClassicBrandCo/NoteLab/blob/main/docs/SYSTEM_MAP.md)
 
 ### How the pieces connect
 
