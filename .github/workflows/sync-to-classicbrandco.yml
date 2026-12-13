@@ -1,0 +1,67 @@
+name: Sync canonical camOS main to ClassicBrandCo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: camos-sync-classicbrandco-main
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # This workflow is copied to the mirror too. Only the canonical source repo may run it.
+    if: github.repository == 'Classic4440/camOS' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout canonical source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate sync credential
+        env:
+          SYNC_PAT: ${{ secrets.CLASSIC4440_CamOS_SYNC_PAT }}
+        run: |
+          if [[ -z "${SYNC_PAT}" ]]; then
+            echo "::error::Required repository secret CLASSIC4440_CamOS_SYNC_PAT is not configured."
+            exit 1
+          fi
+
+      - name: Fast-forward mirror main
+        env:
+          SYNC_PAT: ${{ secrets.CLASSIC4440_CamOS_SYNC_PAT }}
+        run: |
+          set -euo pipefail
+
+          # Use askpass so the PAT is never embedded in the remote URL or printed.
+          cat > "${RUNNER_TEMP}/git-askpass.sh" <<'ASKPASS'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' 'x-access-token' ;;
+            *Password*) printf '%s\n' "$SYNC_PAT" ;;
+            *) exit 1 ;;
+          esac
+          ASKPASS
+          chmod 700 "${RUNNER_TEMP}/git-askpass.sh"
+
+          export GIT_ASKPASS="${RUNNER_TEMP}/git-askpass.sh"
+          export GIT_TERMINAL_PROMPT=0
+
+          git remote add classicbrandco https://github.com/ClassicBrandCo/camOS.git
+          git fetch --no-tags classicbrandco refs/heads/main:refs/remotes/classicbrandco/main
+
+          # Fail closed if the destination has commits not present in canonical main.
+          # Never force-push or overwrite mirror-only work.
+          if ! git merge-base --is-ancestor refs/remotes/classicbrandco/main HEAD; then
+            echo "::error::ClassicBrandCo/camOS:main is not an ancestor of canonical main. Sync stopped to protect destination history."
+            exit 1
+          fi
+
+          git push classicbrandco HEAD:refs/heads/main
