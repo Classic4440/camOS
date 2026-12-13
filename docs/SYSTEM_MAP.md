@@ -51,18 +51,20 @@ This is a workflow map, not an implicit trust boundary. Cross-application data a
 - Integrations must use scoped credentials, owner-scoped authorization and explicit API contracts. Never expose session tokens, vault contents, authenticator secrets, service-role keys, or other privileged data to another app.
 - Never commit secrets. Store production credentials only in their designated platform secret stores.
 
-## 4. Cross-ecosystem UI/UX standard
+## 4. Mandatory cross-ecosystem UI/UX standard
 
-The required design baseline is [docs/UI_UX_GUIDELINES.md](UI_UX_GUIDELINES.md). It applies to camOS, NoteLab, LANES, CamStudio, camleinad, and future CAM applications.
+**Every CAM product and substantial UI change MUST comply with [docs/UI_UX_GUIDELINES.md](UI_UX_GUIDELINES.md).** This includes camOS, CamStudio, NoteLab, LANES, camleinad, and future CAM applications. Read the guideline before designing or implementing UI changes; reviewers must use its implementation checklist.
 
-Core requirements:
+The mandatory baseline is:
 
-- **Mobile:** Persistent bottom navigation or equivalent thumb-zone access; critical actions must be reachable without scrolling and must not be stranded below the fold. Respect safe areas and touch target sizing.
-- **Desktop:** Collapsible sidebars, sticky headers, anchored high-frequency controls and responsive CSS Grid.
-- **Visual language:** Selective frosted glass, consistent xl/2xl corner radii, restrained shadows and purposeful smooth micro-interactions.
-- **Accessibility:** Keyboard support, visible focus, adequate contrast, reduced-motion support and responsive reflow.
+- **Mobile reachability:** Place primary actions (Save, Play, Export, Confirm and equivalent workflow actions) in the bottom 50–60% of the usable screen. Reserve top corners for secondary actions such as Back, Close, and Profile.
+- **Touch targets:** Minimum 44 × 44 pt native hit regions; use at least 44 × 44 CSS px on web. Expand hit regions around smaller visual icons.
+- **Navigation:** Mobile primary navigation is a bottom tab bar with no more than five items, or an equivalent floating bottom bar. Desktop/tablet hierarchical navigation uses a collapsible left sidebar.
+- **Sticky chrome:** Keep DAW transport, Save, and Global Search anchored wherever applicable. Content scrolls underneath translucent sticky/fixed bars without being obscured.
+- **Visual language:** Use selective Liquid Glass materials (backdrop blur, subtle borders, adaptive shadows), generous whitespace, consistent xl/2xl radii, and purposeful smooth transitions. Preserve contrast, high-density workflows, and reduced-motion behavior.
+- **Responsive and accessible behavior:** Support safe areas, keyboard and assistive technology, visible focus, reduced motion, and deliberate phone/tablet/desktop layouts.
 
-Preserve product-specific information architecture and high-density workflows. The goal is consistent ergonomics, not identical screens.
+Preserve product-specific information architecture and high-density workflows. The goal is consistent ergonomics, not identical screens. Any exception must be documented and reviewed against the guideline's reference principles.
 
 ## 5. Repository and release ownership
 
@@ -78,7 +80,7 @@ Preserve product-specific information architecture and high-density workflows. T
 
 | Document | Scope |
 |---|---|
-| [UI_UX_GUIDELINES.md](UI_UX_GUIDELINES.md) | Shared ergonomics, responsive layout, visual language and accessibility |
+| [UI_UX_GUIDELINES.md](UI_UX_GUIDELINES.md) | **Mandatory** shared Apple-inspired ergonomics, thumb zones, touch targets, navigation, sticky chrome, Liquid Glass, responsive behavior and accessibility |
 | [ENGINEERING_DELIVERY_POLICY.md](ENGINEERING_DELIVERY_POLICY.md) | Batched delivery, CI/deployment gates, ownership and audit evidence |
 | [AGENTS.md](AGENTS.md) | Repository-specific agent and sandbox rules |
 | [NoteLab SYSTEM_MAP.md](https://github.com/ClassicBrandCo/NoteLab/blob/main/docs/SYSTEM_MAP.md) | NoteLab architecture, endpoints, shared storage and integration status |

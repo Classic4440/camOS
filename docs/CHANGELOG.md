@@ -1,5 +1,13 @@
 # camOS changelog
 
+## 2026-12-13 — Mandatory Apple-inspired ecosystem UX standard
+
+- Expanded docs/UI_UX_GUIDELINES.md into the mandatory cross-product implementation standard for camOS, CamStudio, NoteLab, LANES and camleinad.
+- Defined mobile primary-action placement in the bottom 50–60% of the usable screen, secondary-only top corners, 44 × 44 pt native / 44 × 44 CSS px web hit targets, and bottom navigation capped at five primary destinations.
+- Required collapsible left sidebars on desktop/tablet and sticky DAW transport, Save and Global Search controls, with content scrolling underneath translucent chrome.
+- Formalized Liquid Glass materials, adaptive borders/shadows, xl/2xl radii, purposeful motion, reduced-motion support, responsive behavior and accessibility checks.
+- Updated docs/SYSTEM_MAP.md to mark the guideline mandatory and summarize the cross-ecosystem enforcement baseline. Documentation-only; no application version increment or production deployment required.
+
 ## 2026-12-13 — Ecosystem system map and UI/UX standard
 
 - Added docs/SYSTEM_MAP.md as the central cross-project map, including the permanent NoteLab name, source repository, deployment mirror and production Worker URL.
