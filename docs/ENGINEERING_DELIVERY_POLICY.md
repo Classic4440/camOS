@@ -22,7 +22,7 @@ A release is a complete, reviewed collection of related files—not one file, on
 - NoteLab: put `[ci-ready]` in the one final squash-merge commit title on source `main`; this triggers its single full GitHub CI run. The sync workflow then promotes only that exact successful SHA.
 - camOS: `Classic4440/camOS:main` is canonical. After a reviewed squash merge, `sync-to-classicbrandco.yml` uses the source secret `CLASSIC4440_CamOS_SYNC_PAT` to fast-forward `ClassicBrandCo/camOS:main`; the mirror-side `ci.yml` performs validation. The sync is non-force and stops if mirror history diverges. Cloudflare deployment is verified separately.
 
-The explicit NoteLab commit marker and camOS main-only Cloudflare trigger—not a file count or each incremental push—are the readiness controls.
+The explicit NoteLab commit marker and camOS source-main-to-mirror sync—not a file count or each incremental push—are the readiness controls. camOS mirror CI and Cloudflare deployment remain separate downstream gates.
 
 ## 3. NoteLab source, mirror and production chain
 
@@ -105,7 +105,7 @@ Both triggers include `main`; the production path filter excludes `docs/**`, `*.
 
 The two connected Cloudflare accounts both reported `has_reached_build_minutes_limit=false` on 2026-12-12; build-minute availability refreshes at the end of the month. No exact remaining-minute count was returned. Keep Cloudflare build consumption intentional as well as GitHub Actions consumption.
 
-Cloudflare API credentials, Workers Builds/Git integration, Worker secrets and GitHub's `CLASSIC4440_SYNC_TOKEN` are separate credential domains. Never copy secret values into source, docs, logs or chat. Only document secret names when required; never document their values.
+Cloudflare API credentials, Workers Builds/Git integration, Worker secrets and GitHub Actions secrets are separate credential domains. The camOS source-to-mirror workflow uses `CLASSIC4440_CamOS_SYNC_PAT`; NoteLab's sync uses its own configured credential. Never copy secret values into source, docs, logs or chat. Only document secret names when required; never document their values.
 
 Cloudflare reports the deploy operation as Wrangler-origin because the connected Workers Build executes `npx wrangler deploy`. The GitHub repository connection, `main` branch trigger, auto-build setting and path filters were inspected directly on 2026-12-12.
 
