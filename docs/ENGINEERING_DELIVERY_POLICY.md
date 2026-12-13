@@ -20,7 +20,7 @@ A release is a complete, reviewed collection of related files—not one file, on
 - There is no arbitrary minimum number of pushes, commits or files. The readiness condition is semantic: every required implementation file, test, doc, version, changelog and lockfile update is present.
 - Review the complete diff, then squash-merge the finished collection to the canonical source `main`.
 - NoteLab: put `[ci-ready]` in the one final squash-merge commit title on source `main`; this triggers its single full GitHub CI run. The sync workflow then promotes only that exact successful SHA.
-- camOS: keep all incomplete work on a working branch; one complete code-affecting push to `main` triggers its Cloudflare Workers Build. `[release-ready]` is an audit label only; Cloudflare does not parse it. There is no GitHub Actions release workflow for camOS.
+- camOS: `Classic4440/camOS:main` is canonical. After a reviewed squash merge, `sync-to-classicbrandco.yml` uses the source secret `CLASSIC4440_CamOS_SYNC_PAT` to fast-forward `ClassicBrandCo/camOS:main`; the mirror-side `ci.yml` performs validation. The sync is non-force and stops if mirror history diverges. Cloudflare deployment is verified separately.
 
 The explicit NoteLab commit marker and camOS main-only Cloudflare trigger—not a file count or each incremental push—are the readiness controls.
 
@@ -45,13 +45,28 @@ NoteLab release sequence:
 
 A source CI pass is not a deployment. A mirror push is not a deployment. Cloudflare deployment metadata and live exact-source verification are mandatory evidence.
 
-## 4. camOS Cloudflare-native release gate
+## 4. camOS dual-account source, mirror and CI/CD
 
-camOS does not run full application tests in GitHub Actions; this avoids consuming the constrained GitHub Actions budget for a duplicate copy of the Cloudflare build. Working-branch pushes and pull-request updates do not trigger production builds. After the complete collection is reviewed, squash-merge it to `main` in one commit. `[release-ready]` is the recommended audit label in the commit title; Cloudflare does not parse this label. The Cloudflare trigger itself is restricted to `main` and excludes documentation-only paths.
+| Layer | Canonical identity | Responsibility |
+|---|---|---|
+| Source of truth | `Classic4440/camOS:main` | All code, documentation, workflow and release changes originate here. |
+| CI execution mirror | `ClassicBrandCo/camOS:main` | Receives the exact canonical source commit and runs mirror-side GitHub Actions validation. |
+| Sync credential | Source Actions secret `CLASSIC4440_CamOS_SYNC_PAT` | Grants the source sync workflow push access to the mirror. The value must never appear in files, logs or chat. |
+| Production | Cloudflare Worker `camos` | Deployment is a separate stage; verify the configured repository/account and live deployment identity independently. |
 
-There is no GitHub Actions release workflow in camOS. The connected Cloudflare Workers Build is the single application validation and deployment gate. Its build command is `npm run release:check && npm audit --omit=dev --audit-level=high && npm run typecheck && npm run lint && npm test && npm run build`, followed by `npx wrangler deploy`. The release check validates SemVer, both lockfile root versions and the dated changelog entry. If any metadata, type, lint, test or production build step fails, the deploy command is not reached. Inspect the Cloudflare build result and live Worker before calling the release complete.
+CamOS delivery sequence:
 
-The current camOS release metadata begins at `0.1.0-beta.1`. Keep `package.json`, both lockfile root version fields and `docs/CHANGELOG.md` aligned for future runtime changes. Build identity and live deployment identity remain separate evidence.
+1. Accumulate the complete related collection on one `work/**` or `ops/**` branch. Do not sync working branches or partial changes.
+2. Review the complete diff and squash-merge once to `Classic4440/camOS:main`.
+3. `.github/workflows/sync-to-classicbrandco.yml` runs only in the canonical source repository on `main` (or explicit manual dispatch on `main`). It reads `CLASSIC4440_CamOS_SYNC_PAT` from source repository Actions secrets and fast-forwards `ClassicBrandCo/camOS:main` to the exact source commit.
+4. Sync uses a non-force Git push. It checks that mirror `main` is an ancestor of source `HEAD`; divergence, missing credentials, or insufficient permissions fail closed. Never resolve a failed sync with `--force`.
+5. `.github/workflows/ci.yml` is stored in the source repository so it is mirrored with the code. Its validation job runs only when `github.repository == 'ClassicBrandCo/camOS'`; this repository guard prevents duplicate source-side runs and prevents the copied sync workflow from running on the mirror.
+6. Mirror CI validates release metadata, production dependencies, TypeScript, lint, tests and the production build. Markdown-only changes are still synced but excluded from the mirror CI path filter.
+7. A successful sync or mirror CI run is not proof of deployment. Inspect the Cloudflare Workers Build and live Worker separately; verify account, configured source repository, branch, build/deployment ID, version and commit.
+
+The source repository remains authoritative. Do not make mirror-only edits or merge the mirror back into source. If the mirror has independent commits, stop and reconcile them deliberately before resuming sync.
+
+The current camOS release metadata begins at `0.1.0-beta.1`. Keep `package.json`, both lockfile root version fields and `docs/CHANGELOG.md` aligned for future runtime or build-artifact changes. Documentation-only changes do not require an application version increment. Build identity and live deployment identity remain separate evidence.
 
 ## 5. camOS site catalogue responsibilities
 
@@ -100,7 +115,7 @@ Actions usage is primarily based on runner execution time and runner type—not 
 
 - Incremental working-branch pushes are cheap under this policy because no full workflow matches them.
 - Dependency installation, production builds and Playwright browser suites are the expensive work.
-- NoteLab's release metadata check is inside its single GitHub CI gate. camOS runs its release metadata check inside Cloudflare Workers Builds to avoid a duplicate GitHub Actions runner.
+- NoteLab's release metadata check is inside its single source GitHub CI gate. camOS GitHub Actions validation runs on the `ClassicBrandCo/camOS` mirror only; the source-side job is repository-guarded. Cloudflare Workers Builds remains a separately verified deployment gate.
 - Diagnostics are for a specific failure, not a second routine pipeline.
 - Do not rerun successful jobs or start parallel diagnostic/full CI runs without a reason.
 - Fix all known failures in one coherent follow-up collection. Do not merge incomplete work to `main`; allow one Cloudflare production build after the collection is complete.
@@ -112,7 +127,7 @@ For each release, record:
 - Canonical source repository, working branch and final squash-merge SHA.
 - Full diff and proof that implementation, tests, docs, version, changelog and lockfile were included.
 - NoteLab: CI run URL/ID, event type, branch, exact head SHA and conclusion.
-- camOS: Cloudflare Workers Build ID, source commit, branch, release-check/typecheck/lint/test/build logs and deploy result; there is no GitHub Actions CI run for camOS.
+- camOS: source merge SHA; `sync-to-classicbrandco.yml` run URL/ID and conclusion; mirror repository and destination SHA; mirror `ci.yml` run URL/ID and conclusion; Cloudflare Workers Build ID, configured source, commit, branch, release-check/typecheck/lint/test/build logs and deploy result.
 - Release metadata result, test counts, build result and dependency audit.
 - Exact source-to-mirror sync run and destination SHA.
 - Cloudflare account name, Worker name, build/deployment ID, app version, source commit and branch.
@@ -123,8 +138,8 @@ For NoteLab, the 2026-12-12 GitHub audit found source `main` branch protection d
 
 ## 9. Failure and rollback
 
-- Failed source CI: no mirror sync and no production deployment.
-- Failed mirror sync: Cloudflare hand-off must not be considered complete.
+- Failed source-to-mirror sync: mirror CI and downstream deployment are not considered complete; preserve the mirror and investigate without force-pushing.
+- Failed mirror CI: do not treat the commit as validated or promote it to a production deployment.
 - Failed Cloudflare verification: release remains unverified; preserve the previous known-good production version.
 - Never force-push over the mirror or deploy an unverified working branch.
 - Record the exact failure, fix the complete cause, and validate the next complete collection once.
