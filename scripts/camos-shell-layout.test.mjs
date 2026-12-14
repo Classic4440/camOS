@@ -30,3 +30,16 @@ test("primary actions in editing panels remain reachable at the bottom on mobile
   assert.match(ui, /camos-panel-scroll/);
   assert.match(styles, /\.camos-panel-scroll \.bg-ink\s*\{[\s\S]*?position: sticky;[\s\S]*?bottom: 0;/);
 });
+
+test("Better Auth 1.7 uses the standard social OAuth client and callback route", () => {
+  const client = read("../src/lib/auth/client.ts");
+  const popup = read("../src/lib/auth/popup.server.ts");
+  const providers = read("../src/lib/auth/providers.ts");
+  const preview = read("../src/lib/auth/preview.ts");
+  assert.match(client, /authClient\.signIn\.social\(/);
+  assert.doesNotMatch(client, /genericOAuthClient|signIn\.oauth2/);
+  assert.match(popup, /auth\.api\.signInSocial\(/);
+  assert.doesNotMatch(popup, /signInWithOAuth2/);
+  assert.match(providers, /api\/auth\/callback/);
+  assert.match(preview, /api\/auth\/callback/);
+});
