@@ -6,6 +6,7 @@
 - Kept primary Save actions reachable in the lower mobile action zone with sticky, glass-backed controls inside existing editing panels; preserved the owner lock, routes, workspace information architecture and keyboard command palette.
 - Added source-side CI so the exact canonical commit must pass release metadata, dependency audit, typecheck, lint, tests and build before source-to-mirror synchronization. Kept the Classic4440 → ClassicBrandCo direction and `CLASSIC4440_CAMOS_SYNC_PAT` credential unchanged.
 - Corrected the System Map's CamStudio source/mirror row and documented the independently verified CamOS, NoteLab and CamStudio repository mappings.
+- Restored the Cloudflare `Cam` account's `camos` Workers Build to the canonical `Classic4440/camOS:main` gated release command and `npx wrangler deploy`; verified the configuration and trigger readback. The correction itself did not deploy a new version.
 - Verification state at commit preparation: pending source CI, mirror CI and Cloudflare live verification.
 
 
