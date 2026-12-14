@@ -20,7 +20,7 @@ A release is a complete, reviewed collection of related files—not one file, on
 - There is no arbitrary minimum number of pushes, commits or files. The readiness condition is semantic: every required implementation file, test, doc, version, changelog and lockfile update is present.
 - Review the complete diff, then squash-merge the finished collection to the canonical source `main`.
 - NoteLab: put `[ci-ready]` in the one final squash-merge commit title on source `main`; this triggers its single full GitHub CI run. The sync workflow then promotes only that exact successful SHA.
-- camOS: `Classic4440/camOS:main` is canonical. After a reviewed squash merge, `sync-to-classicbrandco.yml` uses the source secret `CLASSIC4440_CamOS_SYNC_PAT` to fast-forward `ClassicBrandCo/camOS:main`; the mirror-side `ci.yml` performs validation. The sync is non-force and stops if mirror history diverges. Cloudflare deployment is verified separately.
+- camOS: `Classic4440/camOS:main` is canonical. After a reviewed squash merge, `sync-to-classicbrandco.yml` uses the source secret `CLASSIC4440_CAMOS_SYNC_PAT` to fast-forward `ClassicBrandCo/camOS:main`; the mirror-side `ci.yml` performs validation. The sync is non-force and stops if mirror history diverges. Cloudflare deployment is verified separately.
 
 The explicit NoteLab commit marker and camOS source-main-to-mirror sync—not a file count or each incremental push—are the readiness controls. camOS mirror CI and Cloudflare deployment remain separate downstream gates.
 
@@ -51,14 +51,14 @@ A source CI pass is not a deployment. A mirror push is not a deployment. Cloudfl
 |---|---|---|
 | Source of truth | `Classic4440/camOS:main` | All code, documentation, workflow and release changes originate here. |
 | CI execution mirror | `ClassicBrandCo/camOS:main` | Receives the exact canonical source commit and runs mirror-side GitHub Actions validation. |
-| Sync credential | Source Actions secret `CLASSIC4440_CamOS_SYNC_PAT` | Grants the source sync workflow push access to the mirror. The value must never appear in files, logs or chat. |
+| Sync credential | Source Actions secret `CLASSIC4440_CAMOS_SYNC_PAT` | Grants the source sync workflow push access to the mirror. The value must never appear in files, logs or chat. |
 | Production | Cloudflare Worker `camos` | Deployment is a separate stage; verify the configured repository/account and live deployment identity independently. |
 
 CamOS delivery sequence:
 
 1. Accumulate the complete related collection on one `work/**` or `ops/**` branch. Do not sync working branches or partial changes.
 2. Review the complete diff and squash-merge once to `Classic4440/camOS:main`.
-3. `.github/workflows/sync-to-classicbrandco.yml` runs only in the canonical source repository on `main` (or explicit manual dispatch on `main`). It reads `CLASSIC4440_CamOS_SYNC_PAT` from source repository Actions secrets and fast-forwards `ClassicBrandCo/camOS:main` to the exact source commit.
+3. `.github/workflows/sync-to-classicbrandco.yml` runs only in the canonical source repository on `main` (or explicit manual dispatch on `main`). It reads `CLASSIC4440_CAMOS_SYNC_PAT` from source repository Actions secrets and fast-forwards `ClassicBrandCo/camOS:main` to the exact source commit.
 4. Sync uses a non-force Git push. It checks that mirror `main` is an ancestor of source `HEAD`; divergence, missing credentials, or insufficient permissions fail closed. Never resolve a failed sync with `--force`.
 5. `.github/workflows/ci.yml` is stored in the source repository so it is mirrored with the code. Its validation job runs only when `github.repository == 'ClassicBrandCo/camOS'`; this repository guard prevents duplicate source-side runs and prevents the copied sync workflow from running on the mirror.
 6. Mirror CI validates release metadata, production dependencies, TypeScript, lint, tests and the production build. Markdown-only changes are still synced but excluded from the mirror CI path filter.
@@ -105,7 +105,7 @@ Both triggers include `main`; the production path filter excludes `docs/**`, `*.
 
 The two connected Cloudflare accounts both reported `has_reached_build_minutes_limit=false` on 2026-12-12; build-minute availability refreshes at the end of the month. No exact remaining-minute count was returned. Keep Cloudflare build consumption intentional as well as GitHub Actions consumption.
 
-Cloudflare API credentials, Workers Builds/Git integration, Worker secrets and GitHub Actions secrets are separate credential domains. The camOS source-to-mirror workflow uses `CLASSIC4440_CamOS_SYNC_PAT`; NoteLab's sync uses its own configured credential. Never copy secret values into source, docs, logs or chat. Only document secret names when required; never document their values.
+Cloudflare API credentials, Workers Builds/Git integration, Worker secrets and GitHub Actions secrets are separate credential domains. The camOS source-to-mirror workflow uses `CLASSIC4440_CAMOS_SYNC_PAT`; NoteLab's sync uses its own configured credential. Never copy secret values into source, docs, logs or chat. Only document secret names when required; never document their values.
 
 Cloudflare reports the deploy operation as Wrangler-origin because the connected Workers Build executes `npx wrangler deploy`. The GitHub repository connection, `main` branch trigger, auto-build setting and path filters were inspected directly on 2026-12-12.
 

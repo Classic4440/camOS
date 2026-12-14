@@ -27,16 +27,16 @@ jobs:
 
       - name: Validate sync credential
         env:
-          SYNC_PAT: ${{ secrets.CLASSIC4440_CamOS_SYNC_PAT }}
+          SYNC_PAT: ${{ secrets.CLASSIC4440_CAMOS_SYNC_PAT }}
         run: |
           if [[ -z "${SYNC_PAT}" ]]; then
-            echo "::error::Required repository secret CLASSIC4440_CamOS_SYNC_PAT is not configured."
+            echo "::error::Required repository secret CLASSIC4440_CAMOS_SYNC_PAT is not configured."
             exit 1
           fi
 
       - name: Fast-forward mirror main
         env:
-          SYNC_PAT: ${{ secrets.CLASSIC4440_CamOS_SYNC_PAT }}
+          SYNC_PAT: ${{ secrets.CLASSIC4440_CAMOS_SYNC_PAT }}
         run: |
           set -euo pipefail
 
