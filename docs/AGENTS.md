@@ -35,3 +35,11 @@ This file is the Grok Build / App Builder sandbox contract used when working on 
 - `.github/workflows/ci.yml` is mirrored with the source and runs validation only in `ClassicBrandCo/camOS`. Documentation-only changes are synced but excluded from the mirror CI path filter.
 - Keep the source-to-mirror workflow, destination repository, secret name and repository guard intact. Never print, fetch, or commit secret values.
 - Cloudflare Workers Builds is a separate deployment gate. Verify its currently configured repository, account, Worker, build ID and exact source commit before claiming a production deployment; do not infer deployment from a mirror push or GitHub CI result.
+
+
+## Execution loop
+
+The brand-asset pass is a non-blocking task. Its marker is `/workspace/.grok/og-pending` and expires after 10 minutes. Read `.grok/skills/og/SKILL.md` for the complete procedure.
+
+6. **Brand-asset pass** — dispatch it and continue the main implementation. Never `wait_tasks` for this task; never `get_task_output` on it. Keep working while it runs: never `wait_tasks`, and never `get_task_output`. The pass reports its result independently.
+7. **Final verify** — run the repository's release checks after all planned source, test and documentation changes are complete.
