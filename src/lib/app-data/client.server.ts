@@ -278,7 +278,9 @@ function tokenIdentityKey(token: string): string {
             .digest("base64url");
         }
       }
-    } catch {}
+    } catch {
+      // Malformed or opaque token payload: fall back to hashing the token below.
+    }
   }
   return createHash("sha256").update(token).digest("base64url");
 }
