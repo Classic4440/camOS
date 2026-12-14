@@ -1,5 +1,14 @@
 # camOS changelog
 
+## 0.1.0-beta.2 — 2026-12-14 — Apple-inspired workspace shell and gated source release
+
+- Reworked the authenticated workspace shell with a collapsible desktop sidebar, a five-slot bottom mobile dock (four direct workspaces plus the Index drawer), safe-area-aware sizing, and sticky translucent global search chrome.
+- Kept primary Save actions reachable in the lower mobile action zone with sticky, glass-backed controls inside existing editing panels; preserved the owner lock, routes, workspace information architecture and keyboard command palette.
+- Added source-side CI so the exact canonical commit must pass release metadata, dependency audit, typecheck, lint, tests and build before source-to-mirror synchronization. Kept the Classic4440 → ClassicBrandCo direction and `CLASSIC4440_CAMOS_SYNC_PAT` credential unchanged.
+- Corrected the System Map's CamStudio source/mirror row and documented the independently verified CamOS, NoteLab and CamStudio repository mappings.
+- Verification state at commit preparation: pending source CI, mirror CI and Cloudflare live verification.
+
+
 ## 2026-12-14 — CamOS sync secret naming standardization
 
 - Standardized the source-to-mirror GitHub Actions secret reference to `CLASSIC4440_CAMOS_SYNC_PAT` across the sync workflow, repository instructions, system map, delivery policy, release standard and README. The workflow guard, destination, fast-forward-only protection and mirror CI behavior remain unchanged.
