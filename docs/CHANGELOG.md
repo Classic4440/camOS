@@ -8,7 +8,7 @@
 - Corrected the System Map's CamStudio source/mirror row and documented the independently verified CamOS, NoteLab and CamStudio repository mappings.
 - Restored the Cloudflare `Cam` account's `camos` Workers Build to the canonical `Classic4440/camOS:main` gated release command and `npx wrangler deploy`; verified the configuration and trigger readback. The correction itself did not deploy a new version.
 - Updated Better Auth to `~1.7.30` and Zod to `^4.6.6`; the non-forced lockfile refresh resolved Better Auth `1.7.30`, Zod `4.6.7` and Seroval `1.9.4`. The production dependency audit passed in Actions run `49231760526`.
-- Migrated the generic OAuth client/server calls to Better Auth 1.7's standard social sign-in APIs and updated the local callback path to `/api/auth/callback/:providerId`. The shared preview broker's external callback allowlist still requires live verification.
+- Migrated the generic OAuth client/server calls to Better Auth 1.7's standard social sign-in APIs and updated the local callback path to `/api/auth/callback/:providerId`. The shared preview broker's external callback allowlist still requires live verification; run an OAuth smoke test after deployment.
 
 
 ## 2026-12-14 — CamOS sync secret naming standardization
