@@ -7,7 +7,7 @@
 - Added source-side CI so the exact canonical commit must pass release metadata, dependency audit, typecheck, lint, tests and build before source-to-mirror synchronization. Kept the Classic4440 → ClassicBrandCo direction and `CLASSIC4440_CAMOS_SYNC_PAT` credential unchanged.
 - Corrected the System Map's CamStudio source/mirror row and documented the independently verified CamOS, NoteLab and CamStudio repository mappings.
 - Restored the Cloudflare `Cam` account's `camos` Workers Build to the canonical `Classic4440/camOS:main` gated release command and `npx wrangler deploy`; verified the configuration and trigger readback. The correction itself did not deploy a new version.
-- Updated Better Auth to the patched 1.7.x line and Zod to the patched 4.6.x line; the lockfile is being regenerated with non-forced npm resolution and production audit verification.
+- Updated Better Auth to `~1.7.30` and Zod to `^4.6.6`; the non-forced lockfile refresh resolved Better Auth `1.7.30`, Zod `4.6.7` and Seroval `1.9.4`. The production dependency audit passed in Actions run `49231760526`.
 
 
 ## 2026-12-14 — CamOS sync secret naming standardization
