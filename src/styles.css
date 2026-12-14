@@ -154,3 +154,42 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Persistent workspace chrome: translucent controls, not dense data surfaces. */
+.camos-mobile-dock {
+  box-sizing: border-box;
+  height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.camos-command-dialog {
+  bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 767px) {
+  .camos-panel-scroll .bg-ink {
+    position: sticky;
+    bottom: 0;
+    z-index: 12;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 0.75rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--ink) 94%, transparent);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 14%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px))) {
+  .camos-mobile-dock,
+  .camos-panel-scroll .bg-ink {
+    background: var(--elevated);
+  }
+}

@@ -13,7 +13,7 @@ This document is the central cross-project orientation map for engineers and AI 
 | **camOS** | [Classic4440/camOS](https://github.com/Classic4440/camOS) | CI mirror: [ClassicBrandCo/camOS](https://github.com/ClassicBrandCo/camOS); Cloudflare Worker: [camos.uwon.workers.dev](https://camos.uwon.workers.dev) | Private single-owner command centre, project catalogue, operations, releases, finance, vault and orchestration |
 | **NoteLab** | [ClassicBrandCo/NoteLab](https://github.com/ClassicBrandCo/NoteLab) | Mirror: [Classic4440/NoteLab](https://github.com/Classic4440/NoteLab); Worker: [notelab.uwon.workers.dev](https://notelab.uwon.workers.dev) | Music production, MIDI composition, vocal recording/repair, learning and offline PWA |
 | **LANES** | [Classic4440/lanes](https://github.com/Classic4440/lanes) | Cloudflare Worker: [lanes.uwon.workers.dev](https://lanes.uwon.workers.dev) | Audio analysis, stem workflows, MIDI conversion and multitrack arrangement |
-| **CamStudio** | [Classic4440/CamStudio](https://github.com/Classic4440/CamStudio) | Cloudflare Worker: [camstudio.uwon.workers.dev](https://camstudio.uwon.workers.dev) | Local-first browser studio, recording, multitrack editing, vocal effects and CAMX backup |
+| **CamStudio** | Source/CI: [ClassicBrandCo/CamStudio](https://github.com/ClassicBrandCo/CamStudio) | Production mirror: [Classic4440/CamStudio](https://github.com/Classic4440/CamStudio); Cloudflare Worker: [camstudio.uwon.workers.dev](https://camstudio.uwon.workers.dev) | Local-first browser studio, recording, multitrack editing, vocal effects and CAMX backup |
 | **camleinad** | [Classic4440/camleinad](https://github.com/Classic4440/camleinad) | Cloudflare Pages / configured production host | Public artist storefront, releases, media, journal and Admin dashboard |
 
 ### NoteLab naming and deployment rules
@@ -25,6 +25,18 @@ This document is the central cross-project orientation map for engineers and AI 
 - Cloudflare Workers Builds deploys from the mirror after the source CI sync succeeds. A source CI pass or mirror push alone is not proof of production deployment.
 - Historical NoteLab2 references may remain only when clearly describing legacy data, migrations, or prior history.
 - Canonical detailed architecture and integration status: [NoteLab/docs/SYSTEM_MAP.md](https://github.com/ClassicBrandCo/NoteLab/blob/main/docs/SYSTEM_MAP.md).
+
+### Verified dual-account CI ownership and sync directions
+
+The repository workflows confirm that these products do **not** share one universal source direction or PAT name. Keep each mapping independent:
+
+| Product | Canonical source / CI repository | Destination mirror | Direction and credential |
+|---|---|---|---|
+| **camOS** | `Classic4440/camOS` | `ClassicBrandCo/camOS` | Classic4440 → ClassicBrandCo; source secret `CLASSIC4440_CAMOS_SYNC_PAT`; source workflow `.github/workflows/sync-to-classicbrandco.yml` |
+| **NoteLab** | `ClassicBrandCo/NoteLab` | `Classic4440/NoteLab` | ClassicBrandCo → Classic4440; source secret `CLASSIC4440_SYNC_TOKEN`; source workflow `.github/workflows/sync-to-classic4440.yml` |
+| **CamStudio** | `ClassicBrandCo/CamStudio` | `Classic4440/CamStudio` | ClassicBrandCo → Classic4440; source secret `CLASSIC4440_SYNC_TOKEN`; sync job in `.github/workflows/ci.yml` |
+
+For camOS, `.github/workflows/source-ci.yml` validates the canonical source commit before the sync workflow promotes that exact SHA. The mirror retains its own guarded `.github/workflows/ci.yml` validation. All synchronization is fast-forward-only; never force-push or reverse the documented direction.
 
 ## 2. Product flow
 
@@ -71,7 +83,7 @@ Preserve product-specific information architecture and high-density workflows. T
 - camOS is the central project catalogue and owner operations desk. Its Lab project list is maintained in src/lib/camos/catalogue.ts.
 - When a product changes repository, deployment, role, or status, update the catalogue, camOS README, this system map and relevant product documentation together.
 - NoteLab source changes are validated in source CI before the exact successful commit is synchronized to the deployment mirror.
-- camOS source of truth is `Classic4440/camOS:main`; reviewed main commits are synced to `ClassicBrandCo/camOS:main` by `.github/workflows/sync-to-classicbrandco.yml` using source secret `CLASSIC4440_CAMOS_SYNC_PAT`. Mirror-side `.github/workflows/ci.yml` runs validation only in `ClassicBrandCo/camOS`. The sync is fast-forward-only and fails closed on divergence. Incomplete changes remain on a working branch until reviewed and promoted to source main.
+- camOS source of truth is `Classic4440/camOS:main`; `.github/workflows/source-ci.yml` must pass on the canonical source commit before `.github/workflows/sync-to-classicbrandco.yml` fast-forwards that exact SHA to `ClassicBrandCo/camOS:main` using source secret `CLASSIC4440_CAMOS_SYNC_PAT`. Mirror-side `.github/workflows/ci.yml` then runs validation only in `ClassicBrandCo/camOS`. The sync fails closed on divergence. Incomplete changes remain on a working branch until reviewed and promoted to source main.
 - Documentation-only changes do not require an application version increment or production deployment, but their GitHub commit and final branch state must still be verified.
 - Never claim production success based only on a commit, PR merge, source-to-mirror sync, or mirror CI result. Verify the correct Cloudflare account, configured source repository, Worker, build/deployment ID, commit and live version.
 - Read docs/ENGINEERING_DELIVERY_POLICY.md and docs/AGENTS.md before making repository, workflow, catalogue or deployment changes.

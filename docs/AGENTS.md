@@ -30,7 +30,7 @@ This file is the Grok Build / App Builder sandbox contract used when working on 
 
 - Accumulate all related changes on one `work/**` or `ops/**` branch. Working-branch pushes and pull-request updates do not sync to the mirror or trigger production builds.
 - After review, squash-merge the complete collection to `Classic4440/camOS:main`. This repository is the canonical source of truth.
-- `.github/workflows/sync-to-classicbrandco.yml` fast-forwards the exact source `main` commit to `ClassicBrandCo/camOS:main` using the source repository secret `CLASSIC4440_CAMOS_SYNC_PAT`. The workflow is guarded so it only runs in `Classic4440/camOS`; it is safe when copied to the mirror.
+- `.github/workflows/source-ci.yml` must pass on the exact canonical source `main` commit before `.github/workflows/sync-to-classicbrandco.yml` can promote it. The sync fast-forwards that tested SHA to `ClassicBrandCo/camOS:main` using source repository secret `CLASSIC4440_CAMOS_SYNC_PAT`. The workflow is guarded so it only runs in `Classic4440/camOS`; it is safe when copied to the mirror.
 - The sync is non-force. If the mirror contains commits not present in canonical `main`, the sync fails closed. Never force-push or bypass this protection.
 - `.github/workflows/ci.yml` is mirrored with the source and runs validation only in `ClassicBrandCo/camOS`. Documentation-only changes are synced but excluded from the mirror CI path filter.
 - Keep the source-to-mirror workflow, destination repository, secret name and repository guard intact. Never print, fetch, or commit secret values.
