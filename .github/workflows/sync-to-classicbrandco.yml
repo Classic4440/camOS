@@ -1,12 +1,22 @@
-name: Sync canonical camOS main to ClassicBrandCo
+name: Sync CI-approved camOS source to ClassicBrandCo
 
 on:
+  workflow_run:
+    workflows: ["camOS source CI"]
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
+    paths:
+      - 'docs/**'
+      - 'README.md'
+      - '**/*.md'
+      - '**/*.mdx'
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: camos-sync-classicbrandco-main
@@ -14,18 +24,55 @@ concurrency:
 
 jobs:
   sync:
-    # This workflow is copied to the mirror too. Only the canonical source repo may run it.
-    if: github.repository == 'Classic4440/camOS' && github.ref == 'refs/heads/main'
+    if: github.repository == 'Classic4440/camOS' && ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout canonical source
+      - name: Check out the exact source revision
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Determine whether this trigger is eligible to sync
+        id: eligibility
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "push" ]; then
+            changed="$(git diff --name-only "$BEFORE_SHA" "$SOURCE_SHA")"
+            if [ -z "$changed" ]; then
+              echo "sync=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            docs_only=true
+            while IFS= read -r path; do
+              case "$path" in
+                docs/*|README.md|*.md|*.mdx) ;;
+                *) docs_only=false ;;
+              esac
+            done <<< "$changed"
+            if [ "$docs_only" != "true" ]; then
+              echo "Code change detected; waiting for the source CI workflow_run event."
+              echo "sync=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            passed="$(gh run list --workflow source-ci.yml --commit "$SOURCE_SHA" --json conclusion,status,headBranch --jq 'any(.[]; .status == "completed" and .conclusion == "success" and .headBranch == "main")')"
+            if [ "$passed" != "true" ]; then
+              echo "::error::No successful source CI run exists for the exact main SHA $SOURCE_SHA."
+              exit 1
+            fi
+          fi
+          echo "sync=true" >> "$GITHUB_OUTPUT"
+
       - name: Validate sync credential
+        if: steps.eligibility.outputs.sync == 'true'
         env:
           SYNC_PAT: ${{ secrets.CLASSIC4440_CAMOS_SYNC_PAT }}
         run: |
@@ -35,12 +82,12 @@ jobs:
           fi
 
       - name: Fast-forward mirror main
+        if: steps.eligibility.outputs.sync == 'true'
         env:
           SYNC_PAT: ${{ secrets.CLASSIC4440_CAMOS_SYNC_PAT }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           set -euo pipefail
-
-          # Use askpass so the PAT is never embedded in the remote URL or printed.
           cat > "${RUNNER_TEMP}/git-askpass.sh" <<'ASKPASS'
           #!/bin/sh
           case "$1" in
@@ -50,18 +97,15 @@ jobs:
           esac
           ASKPASS
           chmod 700 "${RUNNER_TEMP}/git-askpass.sh"
-
           export GIT_ASKPASS="${RUNNER_TEMP}/git-askpass.sh"
           export GIT_TERMINAL_PROMPT=0
 
           git remote add classicbrandco https://github.com/ClassicBrandCo/camOS.git
           git fetch --no-tags classicbrandco refs/heads/main:refs/remotes/classicbrandco/main
 
-          # Fail closed if the destination has commits not present in canonical main.
-          # Never force-push or overwrite mirror-only work.
-          if ! git merge-base --is-ancestor refs/remotes/classicbrandco/main HEAD; then
-            echo "::error::ClassicBrandCo/camOS:main is not an ancestor of canonical main. Sync stopped to protect destination history."
+          if ! git merge-base --is-ancestor refs/remotes/classicbrandco/main "$SOURCE_SHA"; then
+            echo "::error::ClassicBrandCo/camOS:main is not an ancestor of the CI-approved source SHA. Sync stopped to protect destination history."
             exit 1
           fi
 
-          git push classicbrandco HEAD:refs/heads/main
+          git push classicbrandco "$SOURCE_SHA:refs/heads/main"
