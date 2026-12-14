@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
 import { formatLongToday } from "@/lib/camos/format";
 import { searchDesk, type SearchHit } from "@/lib/camos/calc";
 import { useDesk } from "@/lib/camos/store";
@@ -65,6 +65,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const [palette, setPalette] = useState(false);
   const [help, setHelp] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   // Always resolve owner session on mount so the lock cannot be skipped.
   useEffect(() => {
@@ -156,18 +157,20 @@ export function Shell({ children }: { children: ReactNode }) {
       >
         Skip to the desk
       </a>
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-2 md:px-4">
-        <button
-          type="button"
-          className="inline-flex size-11 items-center justify-center md:hidden"
-          aria-label="Open index"
-          onClick={() => setMenu(true)}
-        >
-          <Menu className="size-5" strokeWidth={1.75} />
-        </button>
+      <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-line/80 px-2 shadow-sm backdrop-blur-xl md:px-4" style={{ background: "color-mix(in srgb, var(--paper) 84%, transparent)" }}>
         <Link to="/" className="font-display text-xl leading-none tracking-tight">
           Cam<span className="text-brass">OS</span>
         </Link>
+        <button
+          type="button"
+          className="hidden size-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-ink md:inline-flex"
+          aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-pressed={sidebarCollapsed}
+          onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+        >
+          {sidebarCollapsed ? <PanelLeftOpen className="size-4" strokeWidth={1.75} /> : <PanelLeftClose className="size-4" strokeWidth={1.75} />}
+        </button>
         <p className="hidden min-w-0 items-baseline gap-2 truncate text-sm text-muted sm:flex">
           <span aria-hidden className="text-faint">
             /
@@ -180,7 +183,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setPalette(true)}
-            className="inline-flex h-11 items-center gap-2 border border-line bg-elevated px-3 text-sm text-muted"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line/80 bg-elevated/80 px-3 text-sm text-muted shadow-sm backdrop-blur-md transition-colors hover:bg-elevated hover:text-ink"
           >
             <Search className="size-4" strokeWidth={1.75} />
             <span className="hidden sm:inline">Search</span>
@@ -197,10 +200,16 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <div className="flex min-h-0 flex-1">
-        <nav className="hidden w-56 shrink-0 flex-col overflow-y-auto border-r border-line md:flex" aria-label="Desk index">
-          <Index pathname={pathname} />
+        <nav
+          className={cn(
+            "hidden shrink-0 flex-col overflow-y-auto border-r border-line/80 backdrop-blur-xl transition-[width] duration-200 ease-out md:flex",
+            sidebarCollapsed ? "w-16" : "w-56",
+          )}
+          aria-label="Desk index"
+        >
+          <Index pathname={pathname} compact={sidebarCollapsed} />
         </nav>
-        <main id="desk" className="min-w-0 flex-1 overflow-y-auto pb-16 md:pb-0">
+        <main id="desk" className="min-w-0 flex-1 overflow-y-auto pb-20 md:pb-0">
           {children}
         </main>
       </div>
@@ -221,24 +230,26 @@ function isCurrent(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function Index({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+function Index({ pathname, onNavigate, compact = false }: { pathname: string; onNavigate?: () => void; compact?: boolean }) {
   return (
     <div className="flex min-h-full flex-col py-3">
       <ul>
         {PRIMARY.map((item) => (
-          <NavItem key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
+          <NavItem key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} compact={compact} />
         ))}
       </ul>
-      <p className="px-4 pb-1 pt-6 text-xs font-semibold uppercase tracking-widest text-faint">Library</p>
+      <p className={cn("px-4 pb-1 pt-6 text-xs font-semibold uppercase tracking-widest text-faint", compact && "sr-only")}>Library</p>
       <ul>
         {LIBRARY.map((item) => (
-          <NavItem key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} quiet />
+          <NavItem key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} quiet compact={compact} />
         ))}
       </ul>
-      <div className="mt-auto border-t border-line px-4 py-4">
-        <p className="font-display text-sm">Cam Leinad</p>
-        <p className="text-xs text-muted">Classic Brand · Matugga</p>
-      </div>
+      {compact ? null : (
+        <div className="mt-auto border-t border-line px-4 py-4">
+          <p className="font-display text-sm">Cam Leinad</p>
+          <p className="text-xs text-muted">Classic Brand · Matugga</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -250,11 +261,13 @@ function NavItem({
   pathname,
   onNavigate,
   quiet = false,
+  compact = false,
 }: {
   item: { href: PlaceHref; label: string };
   pathname: string;
   onNavigate?: () => void;
   quiet?: boolean;
+  compact?: boolean;
 }) {
   const active = isCurrent(pathname, item.href);
   return (
@@ -263,8 +276,11 @@ function NavItem({
         to={item.href}
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
+        aria-label={item.label}
+        title={compact ? item.label : undefined}
         className={cn(
-          "flex min-h-11 items-center border-l-2 px-4 text-sm",
+          "flex min-h-11 items-center border-l-2 text-sm transition-colors",
+          compact ? "justify-center px-1" : "px-4",
           active
             ? "border-brass bg-surface font-semibold text-ink"
             : quiet
@@ -272,7 +288,7 @@ function NavItem({
               : "border-transparent text-ink hover:bg-surface",
         )}
       >
-        {item.label}
+        {compact ? <span className="text-xs font-semibold tracking-wide">{item.label.slice(0, 2).toUpperCase()}</span> : item.label}
       </Link>
     </li>
   );
@@ -281,7 +297,7 @@ function NavItem({
 function MobileDock({ pathname, onIndex }: { pathname: string; onIndex: () => void }) {
   const inDock = DOCK.some((item) => isCurrent(pathname, item.href));
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 grid h-14 grid-cols-5 border-t border-line bg-paper md:hidden" aria-label="Workspaces">
+    <nav className="camos-mobile-dock fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line/80 shadow-[0_-8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl md:hidden" aria-label="Primary workspaces" style={{ background: "color-mix(in srgb, var(--elevated) 82%, transparent)" }}>
       {DOCK.map((item) => {
         const active = isCurrent(pathname, item.href);
         return (
@@ -290,7 +306,7 @@ function MobileDock({ pathname, onIndex }: { pathname: string; onIndex: () => vo
             to={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center justify-center border-t-2 text-xs font-semibold",
+              "flex min-h-11 items-center justify-center border-t-2 text-xs font-semibold transition-colors",
               active ? "border-brass text-ink" : "border-transparent text-muted",
             )}
           >
@@ -315,7 +331,7 @@ function MobileDock({ pathname, onIndex }: { pathname: string; onIndex: () => vo
 function MobileIndex({ pathname, onClose }: { pathname: string; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-40 md:hidden" style={{ background: "var(--scrim)" }}>
-      <div className="panel-in flex h-full w-full max-w-sm flex-col bg-paper">
+      <div className="panel-in flex h-full w-full max-w-sm flex-col border-r border-line/70 bg-paper/95 shadow-2xl backdrop-blur-xl">
         <div className="flex h-14 items-center justify-between border-b border-line px-2">
           <p className="px-2 font-display text-xl">
             Cam<span className="text-brass">OS</span>
@@ -376,7 +392,7 @@ function Palette({ open, onClose }: { open: boolean; onClose: () => void }) {
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50" style={{ background: "var(--scrim)" }} />
-        <Dialog.Content className="panel-in fixed inset-x-3 bottom-16 top-16 z-50 mx-auto flex max-w-xl flex-col overflow-hidden border border-line bg-elevated md:inset-x-auto md:w-full">
+        <Dialog.Content className="camos-command-dialog panel-in fixed inset-x-3 bottom-16 top-16 z-50 mx-auto flex max-w-xl flex-col overflow-hidden rounded-2xl border border-line/80 bg-elevated/95 shadow-2xl backdrop-blur-xl md:inset-x-auto md:w-full">
           <Dialog.Title className="sr-only">Search the desk</Dialog.Title>
           <div className="border-b border-line p-3">
             <Input
