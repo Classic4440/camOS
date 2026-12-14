@@ -58,11 +58,13 @@ CamOS delivery sequence:
 
 1. Accumulate the complete related collection on one `work/**` or `ops/**` branch. Do not sync working branches or partial changes.
 2. Review the complete diff and squash-merge once to `Classic4440/camOS:main`.
-3. `.github/workflows/sync-to-classicbrandco.yml` runs only in the canonical source repository on `main` (or explicit manual dispatch on `main`). It reads `CLASSIC4440_CAMOS_SYNC_PAT` from source repository Actions secrets and fast-forwards `ClassicBrandCo/camOS:main` to the exact source commit.
-4. Sync uses a non-force Git push. It checks that mirror `main` is an ancestor of source `HEAD`; divergence, missing credentials, or insufficient permissions fail closed. Never resolve a failed sync with `--force`.
-5. `.github/workflows/ci.yml` is stored in the source repository so it is mirrored with the code. Its validation job runs only when `github.repository == 'ClassicBrandCo/camOS'`; this repository guard prevents duplicate source-side runs and prevents the copied sync workflow from running on the mirror.
-6. Mirror CI validates release metadata, production dependencies, TypeScript, lint, tests and the production build. Markdown-only changes are still synced but excluded from the mirror CI path filter.
-7. A successful sync or mirror CI run is not proof of deployment. Inspect the Cloudflare Workers Build and live Worker separately; verify account, configured source repository, branch, build/deployment ID, version and commit.
+3. `.github/workflows/source-ci.yml` runs on the canonical source repository and validates the exact main commit: release metadata, `npm ci`, high-severity production dependency audit, TypeScript, lint, tests and production build. A failed or cancelled source CI run must not sync.
+4. Only a successful source CI `workflow_run` may promote its exact `head_sha`. `.github/workflows/sync-to-classicbrandco.yml` reads `CLASSIC4440_CAMOS_SYNC_PAT` from the source repository and fast-forwards `ClassicBrandCo/camOS:main`. Documentation-only pushes may sync directly because they do not alter shipped code; mixed/code pushes wait for source CI.
+5. Sync is non-force. It checks that mirror `main` is an ancestor of the tested source SHA; divergence, missing credentials, or insufficient permissions fail closed. Never resolve a failed sync with `--force`.
+6. Mirror-side `.github/workflows/ci.yml` validates the transferred commit in `ClassicBrandCo/camOS`. This is a downstream mirror integrity gate, not a substitute for the source CI gate.
+7. Cloudflare Workers Builds is independently gated and verified. Its configured source is `Classic4440/camOS:main`; its own build command must pass release check, audit, typecheck, lint, tests and build before `npx wrangler deploy`. Verify the Worker, build ID, deployed SHA and live version separately.
+
+The canonical source remains authoritative. A source CI pass is not a mirror sync; a mirror sync is not a mirror CI pass; neither is proof of deployment.
 
 The source repository remains authoritative. Do not make mirror-only edits or merge the mirror back into source. If the mirror has independent commits, stop and reconcile them deliberately before resuming sync.
 
