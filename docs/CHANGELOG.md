@@ -1,6 +1,6 @@
 # camOS changelog
 
-## 0.1.0-beta.2 — 2026-12-14 — Apple-inspired workspace shell and gated source release
+## 0.1.0-beta.2 — 2026-12-14
 
 - Reworked the authenticated workspace shell with a collapsible desktop sidebar, a five-slot bottom mobile dock (four direct workspaces plus the Index drawer), safe-area-aware sizing, and sticky translucent global search chrome.
 - Kept primary Save actions reachable in the lower mobile action zone with sticky, glass-backed controls inside existing editing panels; preserved the owner lock, routes, workspace information architecture and keyboard command palette.
