@@ -214,7 +214,7 @@ Dev server listens on `0.0.0.0:8080`.
 
 ## Contributing
 
-Use a working branch for incremental commits. `Classic4440/camOS:main` is the canonical source; after review, squash-merge the complete collection once. The source-side `sync-to-classicbrandco.yml` workflow uses `CLASSIC4440_CamOS_SYNC_PAT` to fast-forward `ClassicBrandCo/camOS:main`. The mirror-side `ci.yml` performs release validation, dependency audit, typecheck, lint, tests and production build; it is guarded to run only in the mirror repository. The sync is non-force and stops if mirror history diverges. Cloudflare deployment is a separate verification stage; do not infer it from a sync or CI pass. See [docs/ENGINEERING_DELIVERY_POLICY.md](docs/ENGINEERING_DELIVERY_POLICY.md).
+Use a working branch for incremental commits. `Classic4440/camOS:main` is the canonical source; after review, squash-merge the complete collection once. The source-side `sync-to-classicbrandco.yml` workflow uses `CLASSIC4440_CAMOS_SYNC_PAT` to fast-forward `ClassicBrandCo/camOS:main`. The mirror-side `ci.yml` performs release validation, dependency audit, typecheck, lint, tests and production build; it is guarded to run only in the mirror repository. The sync is non-force and stops if mirror history diverges. Cloudflare deployment is a separate verification stage; do not infer it from a sync or CI pass. See [docs/ENGINEERING_DELIVERY_POLICY.md](docs/ENGINEERING_DELIVERY_POLICY.md).
 
 When you change how the repos relate to each other, update:
 1. This README (developer map)
