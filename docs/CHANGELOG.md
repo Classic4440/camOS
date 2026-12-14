@@ -1,5 +1,10 @@
 # camOS changelog
 
+## 2026-12-14 — CamOS sync secret naming standardization
+
+- Standardized the source-to-mirror GitHub Actions secret reference to `CLASSIC4440_CAMOS_SYNC_PAT` across the sync workflow, repository instructions, system map, delivery policy, release standard and README. The workflow guard, destination, fast-forward-only protection and mirror CI behavior remain unchanged.
+
+
 ## 2026-12-13 — Dual-account source sync and mirror CI
 
 - Established `Classic4440/camOS:main` as the canonical source and `ClassicBrandCo/camOS:main` as the CI execution mirror.
