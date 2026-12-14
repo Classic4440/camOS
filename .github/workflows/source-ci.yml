@@ -1,0 +1,62 @@
+name: camOS source CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '**/*.mdx'
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Why this canonical source CI run is being requested'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: camos-source-ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'Classic4440/camOS' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+    name: Source release check / audit / typecheck / lint / test / build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact canonical source commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Validate release metadata
+        run: npm run release:check
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Unit and invariant tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
