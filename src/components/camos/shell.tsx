@@ -318,7 +318,7 @@ function MobileDock({ pathname, onIndex }: { pathname: string; onIndex: () => vo
         type="button"
         onClick={onIndex}
         className={cn(
-          "flex items-center justify-center border-t-2 text-xs font-semibold",
+          "flex min-h-11 items-center justify-center border-t-2 text-xs font-semibold transition-colors",
           inDock ? "border-transparent text-muted" : "border-brass text-ink",
         )}
       >
